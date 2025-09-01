@@ -1,0 +1,166 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ profile.user.get_full_name|default:profile.user.username }} - Skill Barter{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <a href="{% url 'explore' %}" class="btn btn-outline-secondary">
+                <i class="fas fa-arrow-left me-2"></i>Back to Explore
+            </a>
+            
+            <button class="btn follow-btn {% if is_following %}btn-success{% else %}btn-outline-success{% endif %}" 
+                    data-user-id="{{ profile.user.id }}">
+                <i class="fas fa-{% if is_following %}check{% else %}plus{% endif %} me-1"></i>
+                {% if is_following %}Following{% else %}Follow{% endif %}
+            </button>
+        </div>
+        
+        <div class="card profile-card">
+            <div class="profile-header text-center">
+                <div class="d-flex justify-content-center mb-3">
+                    {% if profile.profile_picture %}
+                        <img src="{{ profile.profile_picture }}" alt="{{ profile.user.username }}" class="rounded-circle profile-avatar">
+                    {% else %}
+                        <div class="rounded-circle profile-avatar-placeholder d-flex align-items-center justify-content-center">
+                            <i class="fas fa-user"></i>
+                        </div>
+                    {% endif %}
+                </div>
+                <h3>{{ profile.user.get_full_name|default:profile.user.username }}</h3>
+                {% if profile.location %}
+                    <p class="mb-0"><i class="fas fa-map-marker-alt me-1"></i>{{ profile.location }}</p>
+                {% endif %}
+                <small class="text-light">Member since {{ profile.created_at|date:"F Y" }}</small>
+            </div>
+            
+            <div class="card-body">
+                {% if profile.bio %}
+                    <div class="mb-4">
+                        <h5><i class="fas fa-info-circle me-2"></i>About</h5>
+                        <p class="text-muted">{{ profile.bio }}</p>
+                    </div>
+                {% endif %}
+                
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="card">
+                            <div class="card-header bg-success text-white">
+                                <h6 class="mb-0"><i class="fas fa-chalkboard-teacher me-2"></i>Can Teach</h6>
+                            </div>
+                            <div class="card-body">
+                                {% if profile.skills_to_teach.exists %}
+                                    {% regroup profile.skills_to_teach.all by category as teaching_categories %}
+                                    {% for category in teaching_categories %}
+                                        <div class="skill-category">
+                                            <h6>{{ category.grouper }}</h6>
+                                            {% for skill in category.list %}
+                                                <span class="badge bg-success me-1 mb-1">{{ skill.name }}</span>
+                                            {% endfor %}
+                                        </div>
+                                    {% endfor %}
+                                {% else %}
+                                    <p class="text-muted">No teaching skills listed.</p>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <div class="card">
+                            <div class="card-header bg-primary text-white">
+                                <h6 class="mb-0"><i class="fas fa-graduation-cap me-2"></i>Wants to Learn</h6>
+                            </div>
+                            <div class="card-body">
+                                {% if profile.skills_to_learn.exists %}
+                                    {% regroup profile.skills_to_learn.all by category as learning_categories %}
+                                    {% for category in learning_categories %}
+                                        <div class="skill-category">
+                                            <h6>{{ category.grouper }}</h6>
+                                            {% for skill in category.list %}
+                                                <span class="badge bg-primary me-1 mb-1">{{ skill.name }}</span>
+                                            {% endfor %}
+                                        </div>
+                                    {% endfor %}
+                                {% else %}
+                                    <p class="text-muted">No learning goals listed.</p>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                {% if user.is_authenticated and user != profile.user %}
+                    <div class="text-center mt-4">
+                        <button class="btn btn-primary btn-lg follow-btn {% if is_following %}btn-success{% else %}btn-outline-success{% endif %}" 
+                                data-user-id="{{ profile.user.id }}">
+                            <i class="fas fa-{% if is_following %}check{% else %}plus{% endif %} me-1"></i>
+                            {% if is_following %}Following{% else %}Follow{% endif %}
+                        </button>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+$(document).ready(function() {
+    $('.follow-btn').click(function() {
+        const btn = $(this);
+        const userId = btn.data('user-id');
+        
+        // Disable button during request
+        btn.prop('disabled', true);
+        
+        $.ajax({
+            url: '{% url "follow_user" %}',
+            type: 'POST',
+            data: {
+                'user_id': userId,
+                'csrfmiddlewaretoken': $('[name=csrfmiddlewaretoken]').val()
+            },
+            success: function(response) {
+                if (response.status === 'followed') {
+                    btn.removeClass('btn-outline-success').addClass('btn-success');
+                    btn.html('<i class="fas fa-check me-1"></i>Following');
+                } else if (response.status === 'unfollowed') {
+                    btn.removeClass('btn-success').addClass('btn-outline-success');
+                    btn.html('<i class="fas fa-plus me-1"></i>Follow');
+                }
+                
+                // Show success message
+                if (response.message) {
+                    showMessage(response.message, 'success');
+                }
+            },
+            error: function(xhr) {
+                const response = JSON.parse(xhr.responseText);
+                showMessage(response.error || 'An error occurred', 'danger');
+            },
+            complete: function() {
+                btn.prop('disabled', false);
+            }
+        });
+    });
+    
+    function showMessage(message, type) {
+        const alertHtml = `
+            <div class="alert alert-${type} alert-dismissible fade show" role="alert">
+                ${message}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        `;
+        $('main .container').prepend(alertHtml);
+        
+        // Auto-dismiss after 3 seconds
+        setTimeout(function() {
+            $('.alert').alert('close');
+        }, 3000);
+    }
+});
+</script>
+{% endblock %}

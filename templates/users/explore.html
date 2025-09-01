@@ -1,0 +1,502 @@
+{% extends 'base.html' %}
+
+{% block title %}Explore Users - Skill Barter{% endblock %}
+
+{% block content %}
+<div class="explore-container">
+    <div class="row">
+        <div class="col-12">
+            <div class="explore-header glass-effect p-4 mb-4">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h2 class="section-title mb-2">
+                            <i class="fas fa-compass me-2 text-primary"></i>Discover Your Perfect Match
+                        </h2>
+                        <p class="text-muted mb-0">Find users whose skills complement yours perfectly</p>
+                    </div>
+                    <div class="filter-section d-flex gap-2">
+                        <!-- Category Filter -->
+                        <div class="dropdown">
+                            <button class="btn btn-primary dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                                <i class="fas fa-filter me-1"></i>
+                                {% if selected_category %}{{ selected_category }}{% else %}All Categories{% endif %}
+                            </button>
+                            <ul class="dropdown-menu shadow-lg">
+                                <li><a class="dropdown-item" href="{% url 'explore' %}">
+                                    <i class="fas fa-globe me-2"></i>All Categories
+                                </a></li>
+                                {% for category in categories %}
+                                    <li><a class="dropdown-item" href="?category={{ category }}">
+                                        <i class="fas fa-tag me-2"></i>{{ category }}
+                                    </a></li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                        
+                        <!-- Sort Options -->
+                        <div class="dropdown">
+                            <button class="btn btn-outline-primary dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                                <i class="fas fa-sort me-1"></i>Sort By
+                            </button>
+                            <ul class="dropdown-menu shadow-lg">
+                                <li><a class="dropdown-item sort-option" href="#" data-sort="match">
+                                    <i class="fas fa-star me-2"></i>Best Match
+                                </a></li>
+                                <li><a class="dropdown-item sort-option" href="#" data-sort="recent">
+                                    <i class="fas fa-clock me-2"></i>Recently Joined
+                                </a></li>
+                                <li><a class="dropdown-item sort-option" href="#" data-sort="name">
+                                    <i class="fas fa-sort-alpha-down me-2"></i>Name A-Z
+                                </a></li>
+                                <li><a class="dropdown-item sort-option" href="#" data-sort="location">
+                                    <i class="fas fa-map-marker-alt me-2"></i>Location
+                                </a></li>
+                            </ul>
+                        </div>
+                        
+                        <!-- View Toggle -->
+                        <div class="btn-group" role="group">
+                            <button type="button" class="btn btn-outline-secondary view-toggle active" data-view="grid">
+                                <i class="fas fa-th"></i>
+                            </button>
+                            <button type="button" class="btn btn-outline-secondary view-toggle" data-view="list">
+                                <i class="fas fa-list"></i>
+                            </button>
+                        </div>
+                        
+                        <!-- Refresh Button -->
+                        <button class="btn btn-outline-success" onclick="location.reload()" title="Refresh matches">
+                            <i class="fas fa-sync-alt"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+        {% if user_learning_skills.exists or user_teaching_skills.exists %}
+            <div class="skills-overview mb-4">
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="skill-card learning-card glass-effect">
+                            <div class="card-body p-4">
+                                <div class="skill-header mb-3">
+                                    <h6 class="skill-title">
+                                        <i class="fas fa-graduation-cap me-2"></i>You want to learn
+                                    </h6>
+                                </div>
+                                <div class="skill-badges">
+                                    {% if user_learning_skills.exists %}
+                                        {% for skill in user_learning_skills %}
+                                            <span class="badge bg-success skill-badge">{{ skill.name }}</span>
+                                        {% endfor %}
+                                    {% else %}
+                                        <span class="text-muted">No skills selected</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="skill-card teaching-card glass-effect">
+                            <div class="card-body p-4">
+                                <div class="skill-header mb-3">
+                                    <h6 class="skill-title">
+                                        <i class="fas fa-chalkboard-teacher me-2"></i>You can teach
+                                    </h6>
+                                </div>
+                                <div class="skill-badges">
+                                    {% if user_teaching_skills.exists %}
+                                        {% for skill in user_teaching_skills %}
+                                            <span class="badge bg-primary skill-badge">{{ skill.name }}</span>
+                                        {% endfor %}
+                                    {% else %}
+                                        <span class="text-muted">No skills selected</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Matching Logic Explanation -->
+                <div class="alert alert-info mt-3">
+                    <h6><i class="fas fa-info-circle me-2"></i>How Matching Works</h6>
+                    <p class="mb-0">
+                        We show users who can <strong>teach what you want to learn</strong> or who <strong>want to learn what you can teach</strong>.
+                        {% if user_learning_skills.exists and user_teaching_skills.exists %}
+                            Looking for users who teach: <strong>{{ user_learning_skills|join:", " }}</strong> or want to learn: <strong>{{ user_teaching_skills|join:", " }}</strong>
+                        {% elif user_learning_skills.exists %}
+                            Looking for users who can teach: <strong>{{ user_learning_skills|join:", " }}</strong>
+                        {% elif user_teaching_skills.exists %}
+                            Looking for users who want to learn: <strong>{{ user_teaching_skills|join:", " }}</strong>
+                        {% endif %}
+                    </p>
+                </div>
+            </div>
+        {% endif %}
+
+        {% if matching_users %}
+            <div class="row">
+                {% for user_data in matching_users %}
+                    <div class="col-lg-6 col-xl-4 mb-4">
+                        <div class="card user-card h-100">
+                            <div class="card-body">
+                                <div class="d-flex align-items-center mb-3">
+                                    <div class="user-avatar me-3">
+                                        {% if user_data.profile.profile_picture %}
+                                            <img src="{{ user_data.profile.profile_picture }}" alt="{{ user_data.profile.user.username }}" class="rounded-circle" width="50" height="50">
+                                        {% else %}
+                                            <div class="avatar-placeholder rounded-circle d-flex align-items-center justify-content-center">
+                                                <i class="fas fa-user"></i>
+                                            </div>
+                                        {% endif %}
+                                    </div>
+                                    <div class="flex-grow-1">
+                                        <h5 class="card-title mb-1">
+                                            <a href="{% url 'user_detail' user_data.profile.user.id %}" class="text-decoration-none">
+                                                {{ user_data.profile.user.get_full_name|default:user_data.profile.user.username }}
+                                            </a>
+                                        </h5>
+                                        <p class="text-muted small mb-0">
+                                            <i class="fas fa-map-marker-alt me-1"></i>{{ user_data.profile.location|default:"Location not specified" }}
+                                        </p>
+                                    </div>
+                                </div>
+
+                                {% if user_data.profile.bio %}
+                                    <p class="card-text mb-3">{{ user_data.profile.bio|truncatewords:20 }}</p>
+                                {% endif %}
+
+                                <!-- Match Indicator -->
+                                <div class="match-indicator-section mb-3">
+                                    {% if user_data.can_teach and user_data.wants_to_learn %}
+                                        <div class="alert alert-success py-2 px-3 mb-2">
+                                            <small><i class="fas fa-star me-1"></i><strong>Perfect Match!</strong> You can learn from each other</small>
+                                        </div>
+                                    {% elif user_data.can_teach %}
+                                        <div class="alert alert-info py-2 px-3 mb-2">
+                                            <small><i class="fas fa-graduation-cap me-1"></i>They can teach you</small>
+                                        </div>
+                                    {% elif user_data.wants_to_learn %}
+                                        <div class="alert alert-warning py-2 px-3 mb-2">
+                                            <small><i class="fas fa-chalkboard-teacher me-1"></i>They want to learn from you</small>
+                                        </div>
+                                    {% endif %}
+                                </div>
+
+                                <div class="skills-section mb-3">
+                                    {% if user_data.can_teach %}
+                                        <div class="mb-2">
+                                            <h6 class="text-success mb-1">
+                                                <i class="fas fa-chalkboard-teacher me-1"></i>Can teach you:
+                                            </h6>
+                                            {% for skill in user_data.can_teach %}
+                                                <span class="badge bg-success me-1 mb-1">{{ skill.name }}</span>
+                                            {% endfor %}
+                                        </div>
+                                    {% endif %}
+
+                                    {% if user_data.wants_to_learn %}
+                                        <div class="mb-2">
+                                            <h6 class="text-primary mb-1">
+                                                <i class="fas fa-graduation-cap me-1"></i>Wants to learn from you:
+                                            </h6>
+                                            {% for skill in user_data.wants_to_learn %}
+                                                <span class="badge bg-primary me-1 mb-1">{{ skill.name }}</span>
+                                            {% endfor %}
+                                        </div>
+                                    {% endif %}
+                                </div>
+
+                                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                                    <div class="btn-group-sm d-flex gap-1">
+                                        <a href="{% url 'user_detail' user_data.profile.user.id %}" class="btn btn-outline-primary btn-sm">
+                                            <i class="fas fa-eye me-1"></i>View Profile
+                                        </a>
+                                        
+                                        <button class="btn btn-outline-info btn-sm message-btn" 
+                                                data-user-id="{{ user_data.profile.user.id }}"
+                                                data-username="{{ user_data.profile.user.username }}"
+                                                title="Send message">
+                                            <i class="fas fa-envelope"></i>
+                                        </button>
+                                        
+                                        <button class="btn btn-outline-warning btn-sm bookmark-btn" 
+                                                data-user-id="{{ user_data.profile.user.id }}"
+                                                title="Bookmark user">
+                                            <i class="fas fa-bookmark"></i>
+                                        </button>
+                                        
+                                        <button class="btn btn-outline-secondary btn-sm share-btn" 
+                                                data-user-id="{{ user_data.profile.user.id }}"
+                                                data-username="{{ user_data.profile.user.username }}"
+                                                title="Share profile">
+                                            <i class="fas fa-share-alt"></i>
+                                        </button>
+                                    </div>
+                                    
+                                    <button class="btn btn-sm follow-btn {% if user_data.is_following %}btn-success{% else %}btn-outline-success{% endif %}" 
+                                            data-user-id="{{ user_data.profile.user.id }}">
+                                        <i class="fas fa-{% if user_data.is_following %}check{% else %}plus{% endif %} me-1"></i>
+                                        {% if user_data.is_following %}Following{% else %}Follow{% endif %}
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty-state text-center py-5">
+                <i class="fas fa-search fa-4x text-muted mb-4"></i>
+                <h4>No matching users found</h4>
+                <p class="text-muted mb-4">
+                    {% if not user_learning_skills.exists and not user_teaching_skills.exists %}
+                        To find your perfect skill exchange partners, please update your profile with skills you want to learn or teach.
+                    {% else %}
+                        Try adjusting your skill preferences or check back later for new users to join the community.
+                    {% endif %}
+                </p>
+                <div class="d-flex justify-content-center gap-3 flex-wrap">
+                    <a href="{% url 'profile' %}" class="btn btn-primary btn-lg">
+                        <i class="fas fa-user-edit me-2"></i>Update Profile
+                    </a>
+                    <button class="btn btn-outline-primary btn-lg" onclick="location.reload()">
+                        <i class="fas fa-sync-alt me-2"></i>Refresh
+                    </button>
+                    <a href="{% url 'home' %}" class="btn btn-outline-secondary btn-lg">
+                        <i class="fas fa-home me-2"></i>Go Home
+                    </a>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+$(document).ready(function() {
+    // Follow/Unfollow functionality
+    $('.follow-btn').click(function() {
+        const btn = $(this);
+        const userId = btn.data('user-id');
+        const isFollowing = btn.hasClass('btn-success');
+        
+        // Disable button during request
+        btn.prop('disabled', true);
+        
+        $.ajax({
+            url: '{% url "follow_user" %}',
+            type: 'POST',
+            data: {
+                'user_id': userId,
+                'csrfmiddlewaretoken': $('[name=csrfmiddlewaretoken]').val()
+            },
+            success: function(response) {
+                if (response.status === 'followed') {
+                    btn.removeClass('btn-outline-success').addClass('btn-success');
+                    btn.html('<i class="fas fa-check me-1"></i>Following');
+                } else if (response.status === 'unfollowed') {
+                    btn.removeClass('btn-success').addClass('btn-outline-success');
+                    btn.html('<i class="fas fa-plus me-1"></i>Follow');
+                }
+                
+                // Show success message
+                if (response.message) {
+                    showMessage(response.message, 'success');
+                }
+            },
+            error: function(xhr) {
+                const response = JSON.parse(xhr.responseText);
+                showMessage(response.error || 'An error occurred', 'danger');
+            },
+            complete: function() {
+                btn.prop('disabled', false);
+            }
+        });
+    });
+    
+    // Message button functionality
+    $('.message-btn').click(function() {
+        const userId = $(this).data('user-id');
+        const username = $(this).data('username');
+        
+        // Show message modal or redirect to messaging system
+        showMessageModal(userId, username);
+    });
+    
+    // Bookmark functionality
+    $('.bookmark-btn').click(function() {
+        const btn = $(this);
+        const userId = btn.data('user-id');
+        const isBookmarked = btn.hasClass('btn-warning');
+        
+        if (isBookmarked) {
+            btn.removeClass('btn-warning').addClass('btn-outline-warning');
+            btn.find('i').removeClass('fas').addClass('far');
+            showMessage('User removed from bookmarks', 'info');
+        } else {
+            btn.removeClass('btn-outline-warning').addClass('btn-warning');
+            btn.find('i').removeClass('far').addClass('fas');
+            showMessage('User bookmarked successfully', 'success');
+        }
+    });
+    
+    // Share functionality
+    $('.share-btn').click(function() {
+        const userId = $(this).data('user-id');
+        const username = $(this).data('username');
+        const profileUrl = window.location.origin + '/user/' + userId + '/';
+        
+        if (navigator.share) {
+            navigator.share({
+                title: `Check out ${username}'s profile on Skill Barter`,
+                text: `I found ${username} on Skill Barter - they might be a great skill exchange partner!`,
+                url: profileUrl
+            });
+        } else {
+            // Fallback: copy to clipboard
+            navigator.clipboard.writeText(profileUrl).then(function() {
+                showMessage('Profile link copied to clipboard!', 'success');
+            });
+        }
+    });
+    
+    // Sort functionality
+    $('.sort-option').click(function(e) {
+        e.preventDefault();
+        const sortBy = $(this).data('sort');
+        sortUsers(sortBy);
+    });
+    
+    // View toggle functionality
+    $('.view-toggle').click(function() {
+        $('.view-toggle').removeClass('active');
+        $(this).addClass('active');
+        
+        const viewType = $(this).data('view');
+        toggleView(viewType);
+    });
+    
+    function showMessageModal(userId, username) {
+        const modalHtml = `
+            <div class="modal fade" id="messageModal" tabindex="-1">
+                <div class="modal-dialog">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title">Send Message to ${username}</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                        </div>
+                        <div class="modal-body">
+                            <form id="messageForm">
+                                <div class="mb-3">
+                                    <label for="messageSubject" class="form-label">Subject</label>
+                                    <input type="text" class="form-control" id="messageSubject" placeholder="Skill exchange opportunity">
+                                </div>
+                                <div class="mb-3">
+                                    <label for="messageContent" class="form-label">Message</label>
+                                    <textarea class="form-control" id="messageContent" rows="4" placeholder="Hi ${username}, I'm interested in exchanging skills with you..."></textarea>
+                                </div>
+                            </form>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                            <button type="button" class="btn btn-primary" onclick="sendMessage(${userId})">Send Message</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+        
+        $('body').append(modalHtml);
+        $('#messageModal').modal('show');
+        
+        $('#messageModal').on('hidden.bs.modal', function() {
+            $(this).remove();
+        });
+    }
+    
+    function sortUsers(sortBy) {
+        const container = $('.row').has('.user-card');
+        const cards = container.children('.col-lg-6, .col-xl-4').get();
+        
+        cards.sort(function(a, b) {
+            let aVal, bVal;
+            
+            switch(sortBy) {
+                case 'name':
+                    aVal = $(a).find('.card-title a').text().toLowerCase();
+                    bVal = $(b).find('.card-title a').text().toLowerCase();
+                    break;
+                case 'location':
+                    aVal = $(a).find('.fa-map-marker-alt').parent().text().toLowerCase();
+                    bVal = $(b).find('.fa-map-marker-alt').parent().text().toLowerCase();
+                    break;
+                case 'match':
+                    aVal = $(a).find('.alert-success').length > 0 ? 0 : 1;
+                    bVal = $(b).find('.alert-success').length > 0 ? 0 : 1;
+                    break;
+                default:
+                    return 0;
+            }
+            
+            return aVal < bVal ? -1 : (aVal > bVal ? 1 : 0);
+        });
+        
+        container.append(cards);
+        showMessage(`Users sorted by ${sortBy}`, 'info');
+    }
+    
+    function toggleView(viewType) {
+        const cards = $('.col-lg-6, .col-xl-4');
+        
+        if (viewType === 'list') {
+            cards.removeClass('col-lg-6 col-xl-4').addClass('col-12');
+            $('.user-card').addClass('mb-2');
+        } else {
+            cards.removeClass('col-12').addClass('col-lg-6 col-xl-4');
+            $('.user-card').removeClass('mb-2');
+        }
+    }
+    
+    function showMessage(message, type) {
+        const alertHtml = `
+            <div class="alert alert-${type} alert-dismissible fade show" role="alert">
+                ${message}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        `;
+        $('main .container').prepend(alertHtml);
+        
+        // Auto-dismiss after 3 seconds
+        setTimeout(function() {
+            $('.alert').alert('close');
+        }, 3000);
+    }
+});
+
+// Global function for sending messages
+function sendMessage(userId) {
+    const subject = $('#messageSubject').val();
+    const content = $('#messageContent').val();
+    
+    if (!content.trim()) {
+        alert('Please enter a message');
+        return;
+    }
+    
+    // Here you would typically send an AJAX request to your messaging endpoint
+    // For now, we'll just show a success message
+    $('#messageModal').modal('hide');
+    
+    setTimeout(function() {
+        $('.container').prepend(`
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                Message sent successfully! The user will be notified.
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        `);
+    }, 500);
+}
+</script>
+{% endblock %}

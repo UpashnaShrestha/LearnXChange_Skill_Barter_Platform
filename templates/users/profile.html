@@ -1,0 +1,147 @@
+{% extends 'base.html' %}
+
+{% block title %}My Profile - Skill Barter{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <h2 class="mb-4"><i class="fas fa-user-edit me-2"></i>My Profile</h2>
+        
+        <div class="card profile-card">
+            <div class="profile-header text-center">
+                <div class="d-flex justify-content-center mb-3">
+                    {% if profile.profile_picture %}
+                        <img src="{{ profile.profile_picture }}" alt="{{ user.username }}" class="rounded-circle profile-avatar">
+                    {% else %}
+                        <div class="rounded-circle profile-avatar-placeholder d-flex align-items-center justify-content-center">
+                            <i class="fas fa-user"></i>
+                        </div>
+                    {% endif %}
+                </div>
+                <h3>{{ user.get_full_name|default:user.username }}</h3>
+                <p class="mb-0">{{ profile.location|default:"Location not specified" }}</p>
+            </div>
+            
+            <div class="card-body">
+                <form method="post" class="mb-4">
+                    {% csrf_token %}
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ form.bio.id_for_label }}" class="form-label">Bio</label>
+                            {{ form.bio }}
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label for="{{ form.location.id_for_label }}" class="form-label">Location</label>
+                            {{ form.location }}
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label for="{{ form.profile_picture.id_for_label }}" class="form-label">Profile Picture URL</label>
+                            {{ form.profile_picture }}
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="skills-section">
+                                <h5 class="text-success">
+                                    <i class="fas fa-graduation-cap me-2"></i>Skills I Want to Learn
+                                </h5>
+                                <p class="text-muted small">{{ form.skills_to_learn.help_text }}</p>
+                                <div class="skills-grid">
+                                    {% for choice in form.skills_to_learn %}
+                                        <div class="form-check">
+                                            {{ choice.tag }}
+                                            <label class="form-check-label" for="{{ choice.id_for_label }}">
+                                                {{ choice.choice_label }}
+                                            </label>
+                                        </div>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <div class="skills-section">
+                                <h5 class="text-primary">
+                                    <i class="fas fa-chalkboard-teacher me-2"></i>Skills I Can Teach
+                                </h5>
+                                <p class="text-muted small">{{ form.skills_to_teach.help_text }}</p>
+                                <div class="skills-grid">
+                                    {% for choice in form.skills_to_teach %}
+                                        <div class="form-check">
+                                            {{ choice.tag }}
+                                            <label class="form-check-label" for="{{ choice.id_for_label }}">
+                                                {{ choice.choice_label }}
+                                            </label>
+                                        </div>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="text-center mt-4">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="fas fa-save me-2"></i>Save Profile
+                        </button>
+                        <a href="{% url 'explore' %}" class="btn btn-outline-secondary btn-lg ms-2">
+                            <i class="fas fa-compass me-2"></i>Explore Users
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        {% if profile.skills_to_learn.exists or profile.skills_to_teach.exists %}
+            <div class="row mt-4">
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-header bg-success text-white">
+                            <h6 class="mb-0"><i class="fas fa-graduation-cap me-2"></i>Learning Goals</h6>
+                        </div>
+                        <div class="card-body">
+                            {% if profile.skills_to_learn.exists %}
+                                {% regroup profile.skills_to_learn.all by category as learning_categories %}
+                                {% for category in learning_categories %}
+                                    <div class="skill-category">
+                                        <h6>{{ category.grouper }}</h6>
+                                        {% for skill in category.list %}
+                                            <span class="badge bg-success me-1 mb-1">{{ skill.name }}</span>
+                                        {% endfor %}
+                                    </div>
+                                {% endfor %}
+                            {% else %}
+                                <p class="text-muted">No learning goals set yet.</p>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-header bg-primary text-white">
+                            <h6 class="mb-0"><i class="fas fa-chalkboard-teacher me-2"></i>Teaching Skills</h6>
+                        </div>
+                        <div class="card-body">
+                            {% if profile.skills_to_teach.exists %}
+                                {% regroup profile.skills_to_teach.all by category as teaching_categories %}
+                                {% for category in teaching_categories %}
+                                    <div class="skill-category">
+                                        <h6>{{ category.grouper }}</h6>
+                                        {% for skill in category.list %}
+                                            <span class="badge bg-primary me-1 mb-1">{{ skill.name }}</span>
+                                        {% endfor %}
+                                    </div>
+                                {% endfor %}
+                            {% else %}
+                                <p class="text-muted">No teaching skills set yet.</p>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
