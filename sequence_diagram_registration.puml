@@ -1,0 +1,63 @@
+@startuml User_Registration_Sequence
+
+title Skill Barter Platform - User Registration and Profile Setup
+
+actor User
+participant "Web Interface" as Web
+participant "Authentication\nSystem" as Auth
+participant "Database" as DB
+participant "UserProfile\nService" as Profile
+
+User -> Web: Click Register
+activate Web
+
+Web -> Web: Display registration form
+Web --> User: Show form
+
+User -> Web: Submit registration data\n(username, email, password)
+Web -> Auth: Validate credentials
+activate Auth
+
+Auth -> Auth: Check username/email\nuniqueness
+Auth -> Auth: Validate password strength
+
+alt Validation Failed
+    Auth --> Web: Return error
+    Web --> User: Show validation error
+else Validation Successful
+    Auth -> DB: Create User record
+    activate DB
+    DB --> Auth: User created (id=1)
+    deactivate DB
+    
+    Auth -> Profile: Create UserProfile
+    activate Profile
+    Profile -> DB: Insert UserProfile\n(user_id=1)
+    activate DB
+    DB --> Profile: Profile created
+    deactivate DB
+    Profile --> Auth: Profile created
+    deactivate Profile
+    
+    Auth --> Web: Registration successful
+    deactivate Auth
+    Web --> User: Redirect to login page
+end
+
+User -> Web: Login with credentials
+Web -> Auth: Authenticate user
+activate Auth
+
+Auth -> DB: Verify credentials
+activate DB
+DB --> Auth: User valid, return user data
+deactivate DB
+
+Auth -> Auth: Generate JWT token
+Auth --> Web: Return JWT token
+deactivate Auth
+
+Web --> User: Redirect to dashboard
+deactivate Web
+
+@enduml

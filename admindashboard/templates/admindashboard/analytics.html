@@ -1,0 +1,380 @@
+{% extends 'admindashboard/base_admin.html' %}
+
+{% block title %}Analytics{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">Analytics & Insights</h1>
+    <p class="page-subtitle">Visualize platform data and trends</p>
+</div>
+
+<!-- Charts Grid -->
+<div class="row g-4 mb-4">
+    <!-- Popular Skills Chart -->
+    <div class="col-xl-6">
+        <div class="table-card">
+            <h5 class="mb-4"><i class="fas fa-star me-2"></i>Most Popular Skills</h5>
+            <canvas id="popularSkillsChart" height="300"></canvas>
+        </div>
+    </div>
+    
+    <!-- User Growth Chart -->
+    <div class="col-xl-6">
+        <div class="table-card">
+            <h5 class="mb-4"><i class="fas fa-chart-line me-2"></i>User Growth (Last 12 Months)</h5>
+            <canvas id="userGrowthChart" height="300"></canvas>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <!-- Messages Activity Chart -->
+    <div class="col-xl-6">
+        <div class="table-card">
+            <h5 class="mb-4"><i class="fas fa-comments me-2"></i>Messages Activity (Last 30 Days)</h5>
+            <canvas id="messagesActivityChart" height="300"></canvas>
+        </div>
+    </div>
+    
+    <!-- Match Status Distribution -->
+    <div class="col-xl-6">
+        <div class="table-card">
+            <h5 class="mb-4"><i class="fas fa-handshake me-2"></i>Match Status Distribution</h5>
+            <canvas id="matchDistributionChart" height="300"></canvas>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <!-- Active Users Chart -->
+    <div class="col-xl-6">
+        <div class="table-card">
+            <h5 class="mb-4"><i class="fas fa-users me-2"></i>Most Active Users</h5>
+            <canvas id="activeUsersChart" height="300"></canvas>
+        </div>
+    </div>
+    
+    <!-- Category Distribution -->
+    <div class="col-xl-6">
+        <div class="table-card">
+            <h5 class="mb-4"><i class="fas fa-chart-pie me-2"></i>Skill Categories Distribution</h5>
+            <canvas id="categoryDistributionChart" height="300"></canvas>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Parse data from Django context
+    const popularSkillsData = {{ popular_skills_data|safe }};
+    const growthData = {{ growth_data|safe }};
+    const matchStats = {{ match_stats|safe }};
+    const messagesData = {{ messages_data|safe }};
+    const activeUsersData = {{ active_users_data|safe }};
+    const categoryData = {{ category_data|safe }};
+
+    // Popular Skills Chart
+    const popularSkillsCtx = document.getElementById('popularSkillsChart').getContext('2d');
+    new Chart(popularSkillsCtx, {
+        type: 'horizontalBar',
+        data: {
+            labels: popularSkillsData.labels,
+            datasets: [
+                {
+                    label: 'Learners',
+                    data: popularSkillsData.learners,
+                    backgroundColor: 'rgba(40, 167, 69, 0.7)',
+                    borderColor: 'rgba(40, 167, 69, 1)',
+                    borderWidth: 2
+                },
+                {
+                    label: 'Teachers',
+                    data: popularSkillsData.teachers,
+                    backgroundColor: 'rgba(13, 110, 253, 0.7)',
+                    borderColor: 'rgba(13, 110, 253, 1)',
+                    borderWidth: 2
+                }
+            ]
+        },
+        options: {
+            indexAxis: 'y',
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'top',
+                },
+                tooltip: {
+                    backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                    padding: 12,
+                    cornerRadius: 8,
+                }
+            },
+            scales: {
+                x: {
+                    beginAtZero: true,
+                    grid: {
+                        color: 'rgba(0, 0, 0, 0.05)'
+                    }
+                },
+                y: {
+                    grid: {
+                        display: false
+                    }
+                }
+            }
+        }
+    });
+
+    // User Growth Chart
+    const userGrowthCtx = document.getElementById('userGrowthChart').getContext('2d');
+    new Chart(userGrowthCtx, {
+        type: 'line',
+        data: {
+            labels: growthData.labels,
+            datasets: [{
+                label: 'New Users',
+                data: growthData.counts,
+                backgroundColor: 'rgba(212, 175, 55, 0.2)',
+                borderColor: 'rgba(212, 175, 55, 1)',
+                borderWidth: 3,
+                fill: true,
+                tension: 0.4,
+                pointRadius: 5,
+                pointBackgroundColor: 'rgba(212, 175, 55, 1)',
+                pointBorderColor: '#fff',
+                pointBorderWidth: 2
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: false
+                },
+                tooltip: {
+                    backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                    padding: 12,
+                    cornerRadius: 8,
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        stepSize: 1
+                    },
+                    grid: {
+                        color: 'rgba(0, 0, 0, 0.05)'
+                    }
+                },
+                x: {
+                    grid: {
+                        display: false
+                    }
+                }
+            }
+        }
+    });
+
+    // Messages Activity Chart
+    const messagesActivityCtx = document.getElementById('messagesActivityChart').getContext('2d');
+    new Chart(messagesActivityCtx, {
+        type: 'line',
+        data: {
+            labels: messagesData.labels,
+            datasets: [{
+                label: 'Messages',
+                data: messagesData.counts,
+                backgroundColor: 'rgba(13, 110, 253, 0.2)',
+                borderColor: 'rgba(13, 110, 253, 1)',
+                borderWidth: 3,
+                fill: true,
+                tension: 0.4,
+                pointRadius: 4,
+                pointBackgroundColor: 'rgba(13, 110, 253, 1)',
+                pointBorderColor: '#fff',
+                pointBorderWidth: 2
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: false
+                },
+                tooltip: {
+                    backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                    padding: 12,
+                    cornerRadius: 8,
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        stepSize: 1
+                    },
+                    grid: {
+                        color: 'rgba(0, 0, 0, 0.05)'
+                    }
+                },
+                x: {
+                    grid: {
+                        display: false
+                    }
+                }
+            }
+        }
+    });
+
+    // Match Distribution Chart
+    const matchDistributionCtx = document.getElementById('matchDistributionChart').getContext('2d');
+    new Chart(matchDistributionCtx, {
+        type: 'doughnut',
+        data: {
+            labels: ['Pending', 'Accepted', 'Rejected'],
+            datasets: [{
+                data: [matchStats.pending, matchStats.accepted, matchStats.rejected],
+                backgroundColor: [
+                    'rgba(255, 193, 7, 0.8)',
+                    'rgba(40, 167, 69, 0.8)',
+                    'rgba(220, 53, 69, 0.8)',
+                ],
+                borderColor: [
+                    'rgba(255, 193, 7, 1)',
+                    'rgba(40, 167, 69, 1)',
+                    'rgba(220, 53, 69, 1)',
+                ],
+                borderWidth: 2,
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                    labels: {
+                        padding: 15,
+                        font: {
+                            size: 12
+                        }
+                    }
+                },
+                tooltip: {
+                    backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                    padding: 12,
+                    cornerRadius: 8,
+                }
+            }
+        }
+    });
+
+    // Active Users Chart
+    const activeUsersCtx = document.getElementById('activeUsersChart').getContext('2d');
+    new Chart(activeUsersCtx, {
+        type: 'bar',
+        data: {
+            labels: activeUsersData.labels,
+            datasets: [
+                {
+                    label: 'Matches',
+                    data: activeUsersData.matches,
+                    backgroundColor: 'rgba(212, 175, 55, 0.7)',
+                    borderColor: 'rgba(212, 175, 55, 1)',
+                    borderWidth: 2,
+                    borderRadius: 8
+                },
+                {
+                    label: 'Messages',
+                    data: activeUsersData.messages,
+                    backgroundColor: 'rgba(45, 80, 22, 0.7)',
+                    borderColor: 'rgba(45, 80, 22, 1)',
+                    borderWidth: 2,
+                    borderRadius: 8
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'top',
+                },
+                tooltip: {
+                    backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                    padding: 12,
+                    cornerRadius: 8,
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    grid: {
+                        color: 'rgba(0, 0, 0, 0.05)'
+                    }
+                },
+                x: {
+                    grid: {
+                        display: false
+                    }
+                }
+            }
+        }
+    });
+
+    // Category Distribution Chart
+    const categoryDistributionCtx = document.getElementById('categoryDistributionChart').getContext('2d');
+    new Chart(categoryDistributionCtx, {
+        type: 'pie',
+        data: {
+            labels: categoryData.labels,
+            datasets: [{
+                data: categoryData.counts,
+                backgroundColor: [
+                    'rgba(212, 175, 55, 0.8)',
+                    'rgba(45, 80, 22, 0.8)',
+                    'rgba(13, 110, 253, 0.8)',
+                    'rgba(111, 66, 193, 0.8)',
+                    'rgba(220, 53, 69, 0.8)',
+                    'rgba(13, 202, 240, 0.8)',
+                ],
+                borderColor: [
+                    'rgba(212, 175, 55, 1)',
+                    'rgba(45, 80, 22, 1)',
+                    'rgba(13, 110, 253, 1)',
+                    'rgba(111, 66, 193, 1)',
+                    'rgba(220, 53, 69, 1)',
+                    'rgba(13, 202, 240, 1)',
+                ],
+                borderWidth: 2,
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'right',
+                    labels: {
+                        padding: 15,
+                        font: {
+                            size: 12
+                        }
+                    }
+                },
+                tooltip: {
+                    backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                    padding: 12,
+                    cornerRadius: 8,
+                }
+            }
+        }
+    });
+</script>
+{% endblock %}

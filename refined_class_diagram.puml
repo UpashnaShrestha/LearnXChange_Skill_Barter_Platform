@@ -1,0 +1,344 @@
+@startuml Refined_Class_Diagram
+
+title Skill Barter Platform - Refined Class Diagram
+
+'==============================================================================
+' CORE USER MANAGEMENT
+'==============================================================================
+
+class User {
+  - id: Integer {PK}
+  - username: String {unique}
+  - email: String {unique}
+  - password: String {hashed}
+  - date_joined: DateTime
+  - last_login: DateTime
+  - is_active: Boolean
+  - is_staff: Boolean
+  - is_superuser: Boolean
+  --
+  + register()
+  + login()
+  + logout()
+  + update_password()
+  + deactivate_account()
+}
+
+class UserProfile {
+  - id: Integer {PK}
+  - user_id: Integer {FK}
+  - bio: Text
+  - profile_picture: ImageField
+  - location: String
+  - date_of_birth: Date
+  - phone_number: String
+  - created_at: DateTime
+  - updated_at: DateTime
+  - is_profile_complete: Boolean
+  --
+  + complete_profile()
+  + update_profile()
+  + upload_picture()
+  + get_age()
+}
+
+'==============================================================================
+' SKILL MANAGEMENT
+'==============================================================================
+
+class Skill {
+  - id: Integer {PK}
+  - name: String {unique}
+  - category: String
+  - description: Text
+  - icon: String
+  - is_active: Boolean
+  - created_at: DateTime
+  - created_by: Integer {FK}
+  --
+  + create_skill()
+  + update_skill()
+  + deactivate_skill()
+  + get_users_with_skill()
+}
+
+class UserSkill {
+  - id: Integer {PK}
+  - user_id: Integer {FK}
+  - skill_id: Integer {FK}
+  - skill_type: Enum {OFFERING, SEEKING}
+  - proficiency_level: Enum {BEGINNER, INTERMEDIATE, ADVANCED, EXPERT}
+  - years_of_experience: Integer
+  - description: Text
+  - created_at: DateTime
+  --
+  + add_skill()
+  + remove_skill()
+  + update_proficiency()
+  + get_skill_details()
+}
+
+class SkillRequest {
+  - id: Integer {PK}
+  - user_id: Integer {FK}
+  - skill_name: String
+  - category: String
+  - description: Text
+  - status: Enum {PENDING, APPROVED, REJECTED}
+  - admin_notes: Text
+  - created_at: DateTime
+  - reviewed_at: DateTime
+  - reviewed_by: Integer {FK}
+  --
+  + submit_request()
+  + approve_request()
+  + reject_request()
+  + add_admin_notes()
+}
+
+'==============================================================================
+' MATCHING SYSTEM
+'==============================================================================
+
+class MatchRequest {
+  - id: Integer {PK}
+  - sender_id: Integer {FK}
+  - receiver_id: Integer {FK}
+  - status: Enum {PENDING, ACCEPTED, REJECTED, CANCELLED}
+  - message: Text
+  - created_at: DateTime
+  - updated_at: DateTime
+  - expires_at: DateTime
+  --
+  + send_request()
+  + accept_request()
+  + reject_request()
+  + cancel_request()
+  + is_expired()
+}
+
+class Follow {
+  - id: Integer {PK}
+  - follower_id: Integer {FK}
+  - following_id: Integer {FK}
+  - created_at: DateTime
+  - is_mutual: Boolean
+  --
+  + create_follow()
+  + unfollow()
+  + check_mutual()
+  + get_followers()
+  + get_following()
+}
+
+'==============================================================================
+' MESSAGING SYSTEM
+'==============================================================================
+
+class Conversation {
+  - id: Integer {PK}
+  - participant_1_id: Integer {FK}
+  - participant_2_id: Integer {FK}
+  - created_at: DateTime
+  - updated_at: DateTime
+  - is_active: Boolean
+  --
+  + create_conversation()
+  + get_messages()
+  + get_other_participant()
+  + mark_inactive()
+}
+
+class Message {
+  - id: Integer {PK}
+  - conversation_id: Integer {FK}
+  - sender_id: Integer {FK}
+  - content: Text
+  - is_read: Boolean
+  - is_edited: Boolean
+  - is_deleted: Boolean
+  - created_at: DateTime
+  - updated_at: DateTime
+  - read_at: DateTime
+  --
+  + send_message()
+  + edit_message()
+  + delete_message()
+  + mark_as_read()
+  + get_unread_count()
+}
+
+'==============================================================================
+' NOTIFICATION SYSTEM
+'==============================================================================
+
+class Notification {
+  - id: Integer {PK}
+  - user_id: Integer {FK}
+  - notification_type: Enum {MATCH_REQUEST, MESSAGE, SKILL_APPROVED, SYSTEM}
+  - title: String
+  - message: Text
+  - is_read: Boolean
+  - is_displayed: Boolean
+  - link: String
+  - created_at: DateTime
+  - read_at: DateTime
+  --
+  + create_notification()
+  + mark_as_read()
+  + mark_as_displayed()
+  + auto_mark_read()
+  + get_unread_count()
+}
+
+'==============================================================================
+' ADMIN & MODERATION
+'==============================================================================
+
+class Report {
+  - id: Integer {PK}
+  - reporter_id: Integer {FK}
+  - reported_user_id: Integer {FK}
+  - reported_content_type: String
+  - reported_content_id: Integer
+  - reason: Text
+  - status: Enum {PENDING, UNDER_REVIEW, RESOLVED, DISMISSED}
+  - admin_notes: Text
+  - created_at: DateTime
+  - resolved_at: DateTime
+  - resolved_by: Integer {FK}
+  --
+  + submit_report()
+  + review_report()
+  + resolve_report()
+  + dismiss_report()
+}
+
+class AdminAction {
+  - id: Integer {PK}
+  - admin_id: Integer {FK}
+  - action_type: Enum {SUSPEND, DELETE, WARN, APPROVE, REJECT}
+  - target_user_id: Integer {FK}
+  - reason: Text
+  - created_at: DateTime
+  - expires_at: DateTime
+  --
+  + log_action()
+  + get_user_actions()
+  + get_admin_activity()
+}
+
+'==============================================================================
+' ADVERTISEMENT SYSTEM
+'==============================================================================
+
+class Advertisement {
+  - id: Integer {PK}
+  - title: String
+  - description: Text
+  - ad_type: Enum {BANNER, IN_FEED, ANIMATED}
+  - image: ImageField
+  - link: String
+  - is_active: Boolean
+  - start_date: DateTime
+  - end_date: DateTime
+  - created_at: DateTime
+  - created_by: Integer {FK}
+  --
+  + create_ad()
+  + activate_ad()
+  + deactivate_ad()
+  + update_ad()
+  + is_currently_active()
+}
+
+class AdImpression {
+  - id: Integer {PK}
+  - ad_id: Integer {FK}
+  - user_id: Integer {FK}
+  - page: String
+  - created_at: DateTime
+  - ip_address: String
+  --
+  + log_impression()
+  + get_ad_stats()
+}
+
+class AdClick {
+  - id: Integer {PK}
+  - ad_id: Integer {FK}
+  - user_id: Integer {FK}
+  - created_at: DateTime
+  - ip_address: String
+  --
+  + log_click()
+  + get_click_through_rate()
+}
+
+'==============================================================================
+' RELATIONSHIPS
+'==============================================================================
+
+User "1" -- "1" UserProfile : has >
+User "1" -- "*" UserSkill : has >
+User "1" -- "*" SkillRequest : submits >
+User "1" -- "*" MatchRequest : sends >
+User "1" -- "*" MatchRequest : receives >
+User "1" -- "*" Follow : follows >
+User "1" -- "*" Follow : followed_by >
+User "1" -- "*" Message : sends >
+User "1" -- "*" Notification : receives >
+User "1" -- "*" Report : reports >
+User "1" -- "*" Report : reported_by >
+User "1" -- "*" AdminAction : performs >
+User "1" -- "*" Advertisement : creates >
+
+Skill "1" -- "*" UserSkill : categorizes >
+Skill "1" -- "1" SkillRequest : creates_from >
+
+MatchRequest "1" -- "2" Follow : creates >
+MatchRequest "1" -- "1" Conversation : creates >
+
+Conversation "1" -- "*" Message : contains >
+Conversation "1" -- "2" User : between >
+
+Advertisement "1" -- "*" AdImpression : tracks >
+Advertisement "1" -- "*" AdClick : tracks >
+
+Report "1" -- "1" AdminAction : results_in >
+
+'==============================================================================
+' NOTES
+'==============================================================================
+
+note right of User
+  Core authentication model
+  Extends Django's AbstractUser
+end note
+
+note right of UserProfile
+  Extended user information
+  One-to-one with User
+end note
+
+note right of UserSkill
+  Junction table for skills
+  Differentiates offering vs seeking
+end note
+
+note right of MatchRequest
+  Manages matching lifecycle
+  Expires after 30 days
+end note
+
+note right of Message
+  Soft delete implementation
+  Auto-marks as read
+end note
+
+note right of Notification
+  Auto-read on content visit
+  Archived after 30 days
+end note
+
+@enduml

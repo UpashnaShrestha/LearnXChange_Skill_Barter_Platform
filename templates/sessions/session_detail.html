@@ -1,0 +1,254 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ session.topic }} - Session Details{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row">
+        <!-- Main Session Details -->
+        <div class="col-lg-8">
+            <div class="card shadow-lg border-0 rounded-4 mb-4">
+                <div class="card-header bg-gradient text-white py-4">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h3 class="mb-0">
+                            <i class="fas fa-calendar-check me-2"></i>{{ session.topic }}
+                        </h3>
+                        <span class="badge {% if session.status == 'upcoming' %}bg-success{% elif session.status == 'completed' %}bg-primary{% else %}bg-danger{% endif %} fs-6">
+                            {{ session.get_status_display }}
+                        </span>
+                    </div>
+                </div>
+                <div class="card-body p-4">
+                    <!-- Description -->
+                    {% if session.description %}
+                    <div class="mb-4">
+                        <h5><i class="fas fa-align-left me-2 text-primary"></i>Description</h5>
+                        <p class="text-muted">{{ session.description }}</p>
+                    </div>
+                    {% endif %}
+                    
+                    <!-- Date & Time -->
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <div class="info-card">
+                                <i class="fas fa-calendar fa-2x text-primary mb-2"></i>
+                                <h6>Date</h6>
+                                <p class="mb-0">{{ session.date|date:"l, F d, Y" }}</p>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="info-card">
+                                <i class="fas fa-clock fa-2x text-primary mb-2"></i>
+                                <h6>Time</h6>
+                                <p class="mb-0">{{ session.start_time|time:"g:i A" }} - {{ session.end_time|time:"g:i A" }}</p>
+                                <small class="text-muted">({{ session.duration_hours|floatformat:1 }} hours)</small>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Participants -->
+                    <div class="mb-4">
+                        <h5><i class="fas fa-users me-2 text-primary"></i>Participants</h5>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="participant-card">
+                                    <i class="fas fa-user-circle fa-2x text-primary mb-2"></i>
+                                    <h6>Creator</h6>
+                                    <p class="mb-0">{{ session.creator.username }}</p>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="participant-card">
+                                    <i class="fas fa-user-circle fa-2x text-success mb-2"></i>
+                                    <h6>Participant</h6>
+                                    <p class="mb-0">{{ session.participant.username }}</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Cancellation Reason -->
+                    {% if session.status == 'cancelled' and session.cancellation_reason %}
+                    <div class="alert alert-danger">
+                        <h6><i class="fas fa-exclamation-triangle me-2"></i>Cancellation Reason</h6>
+                        <p class="mb-0">{{ session.cancellation_reason }}</p>
+                    </div>
+                    {% endif %}
+                    
+                    <!-- Action Buttons -->
+                    <div class="d-flex gap-2 flex-wrap">
+                        {% if session.status == 'upcoming' %}
+                            <!-- Video Call Button -->
+                            {% if session.can_join_video_call %}
+                            <a href="{% url 'session_join_video' session.pk %}" 
+                               id="joinVideoBtn" 
+                               class="btn btn-video"
+                               data-session-id="{{ session.pk }}">
+                                <i class="fas fa-video me-1"></i>Join Video Call
+                            </a>
+                            {% else %}
+                            <a href="{% url 'session_join_video' session.pk %}" 
+                               id="joinVideoBtn" 
+                               class="btn btn-video d-none"
+                               data-session-id="{{ session.pk }}">
+                                <i class="fas fa-video me-1"></i>Join Video Call
+                            </a>
+                            {% endif %}
+                            
+                            {% if user == session.creator %}
+                                <a href="{% url 'session_update' session.pk %}" class="btn btn-primary">
+                                    <i class="fas fa-edit me-1"></i>Edit Session
+                                </a>
+                            {% endif %}
+                            
+                            <form method="post" action="{% url 'session_complete' session.pk %}" class="d-inline">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-success">
+                                    <i class="fas fa-check-circle me-1"></i>Mark as Completed
+                                </button>
+                            </form>
+                            
+                            <a href="{% url 'session_cancel' session.pk %}" class="btn btn-danger">
+                                <i class="fas fa-times-circle me-1"></i>Cancel Session
+                            </a>
+                        {% endif %}
+                        
+                        <a href="{% url 'session_calendar' %}" class="btn btn-outline-secondary">
+                            <i class="fas fa-arrow-left me-1"></i>Back to Calendar
+                        </a>
+                    </div>
+                    
+                    <!-- Video Call Status Message -->
+                    {% if session.status == 'upcoming' and not session.can_join_video_call %}
+                    <div class="alert alert-info mt-3">
+                        <i class="fas fa-clock me-2"></i>
+                        Video call can be joined anytime before the session ends.
+                    </div>
+                    {% endif %}
+                    
+                    
+                    <div id="videoStatusMessage" class="alert alert-info mt-3 d-none">
+                        <i class="fas fa-clock me-2"></i>
+                        <span id="statusText"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Sidebar -->
+        <div class="col-lg-4">
+            
+            <!-- Quick Actions -->
+            <div class="card shadow-sm">
+                <div class="card-header bg-light">
+                    <h6 class="mb-0"><i class="fas fa-bolt me-2"></i>Quick Actions</h6>
+                </div>
+                <div class="card-body">
+                    <a href="{% url 'session_calendar' %}" class="btn btn-sm btn-outline-primary w-100 mb-2">
+                        <i class="fas fa-calendar me-1"></i>View Calendar
+                    </a>
+                    <a href="{% url 'session_create' %}" class="btn btn-sm btn-outline-success w-100 mb-2">
+                        <i class="fas fa-plus me-1"></i>Schedule New Session
+                    </a>
+                    <a href="{% url 'session_list' %}" class="btn btn-sm btn-outline-secondary w-100">
+                        <i class="fas fa-list me-1"></i>All Sessions
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.bg-gradient {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+
+.info-card, .participant-card {
+    background: #f9fafb;
+    border-radius: 12px;
+    padding: 20px;
+    text-align: center;
+    border: 1px solid #e5e7eb;
+    transition: all 0.3s;
+}
+
+.info-card:hover, .participant-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+
+.info-card h6, .participant-card h6 {
+    color: #6b7280;
+    font-size: 14px;
+    margin-bottom: 5px;
+}
+
+.info-card p, .participant-card p {
+    font-weight: 600;
+    color: #1f2937;
+}
+
+.btn-video {
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    color: white;
+    border: none;
+    font-weight: 600;
+    animation: pulse 2s infinite;
+}
+
+.btn-video:hover {
+    background: linear-gradient(135deg, #059669 0%, #047857 100%);
+    color: white;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(16, 185, 129, 0.4);
+}
+
+@keyframes pulse {
+    0%, 100% {
+        box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
+    }
+    50% {
+        box-shadow: 0 0 0 10px rgba(16, 185, 129, 0);
+    }
+}
+</style>
+
+<script>
+// Check video call availability
+function checkVideoCallStatus() {
+    const sessionId = document.getElementById('joinVideoBtn')?.dataset.sessionId;
+    if (!sessionId) return;
+    
+    fetch(`/api/sessions/${sessionId}/video-status/`)
+        .then(response => response.json())
+        .then(data => {
+            const joinBtn = document.getElementById('joinVideoBtn');
+            const statusMessage = document.getElementById('videoStatusMessage');
+            const statusText = document.getElementById('statusText');
+            
+            if (data.can_join) {
+                // Show join button
+                joinBtn.classList.remove('d-none');
+                statusMessage.classList.add('d-none');
+            } else {
+                // Show status message
+                joinBtn.classList.add('d-none');
+                
+                if (data.status === 'upcoming' && data.time_until_start) {
+                    statusMessage.classList.remove('d-none');
+                    statusText.textContent = 'Video call can be joined anytime before the session ends.';
+                }
+            }
+        })
+        .catch(error => console.error('Error checking video status:', error));
+}
+
+// Check status on page load and every 30 seconds
+document.addEventListener('DOMContentLoaded', () => {
+    checkVideoCallStatus();
+    setInterval(checkVideoCallStatus, 30000); // Check every 30 seconds
+});
+</script>
+{% endblock %}

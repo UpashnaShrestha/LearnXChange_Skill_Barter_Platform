@@ -1,0 +1,52 @@
+@startuml Simple_User_Lifecycle
+
+title Skill Barter Platform - Simple User Lifecycle State Diagram
+
+[*] --> Register
+
+Register --> AccountSetup : Create account
+
+AccountSetup --> Active : Profile complete
+
+Active --> Exploring : Browse platform
+
+Exploring --> Active : Session ends / back to browse
+
+Exploring --> PendingMatch : Send request
+
+PendingMatch --> Exploring : Request rejected / cancelled
+
+PendingMatch --> Matched : Request accepted
+
+Matched --> Messaging : Open chat
+
+Messaging --> Active : Close chat
+
+Active --> Inactive : 90 days no activity
+
+Inactive --> Active : User logs in
+
+Active --> Suspended : Account violation
+
+Suspended --> Active : Reinstate account
+
+Suspended --> [*] : Account deletion
+
+Active --> [*] : Account deletion
+
+note right of Active
+  Central state where user
+  can browse, match, and message
+end note
+
+note right of PendingMatch
+  Waiting for other user
+  to accept match request
+end note
+
+note right of Inactive
+  Account dormant but
+  can be reactivated
+end note
+
+@enduml

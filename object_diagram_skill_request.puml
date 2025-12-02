@@ -1,0 +1,81 @@
+@startuml Skill_Request_Object_Diagram
+
+title Skill Barter Platform - Object Diagram\nScenario: Admin Reviewing Skill Request
+
+' Admin User
+object "admin : User" as admin {
+  id = 3
+  username = "UpashnaAdmin"
+  email = "admin@learnxchange.com"
+  first_name = "Admin"
+  last_name = "User"
+  is_staff = true
+  is_superuser = true
+  date_joined = "2024-01-01"
+}
+
+' Regular User
+object "user1 : User" as user1 {
+  id = 1
+  username = "alice_smith"
+  email = "alice@example.com"
+  first_name = "Alice"
+  last_name = "Smith"
+  date_joined = "2024-01-15"
+}
+
+' Skill Request Object
+object "skillReq1 : SkillRequest" as skillReq1 {
+  id = 1
+  requested_by_id = 1
+  skill_name = "Machine Learning"
+  category = "Programming"
+  description = "AI and ML algorithms"
+  status = "approved"
+  admin_notes = "Good addition to catalog"
+  reviewed_by_id = 3
+  created_at = "2024-01-18 10:00:00"
+  updated_at = "2024-01-19 09:30:00"
+}
+
+' Approved Skill Object
+object "skill4 : Skill" as skill4 {
+  id = 4
+  name = "Machine Learning"
+  category = "Programming"
+  description = "AI and ML algorithms"
+}
+
+' Notification to User
+object "notif3 : Notification" as notif3 {
+  id = 3
+  recipient_id = 1
+  sender_id = 3
+  notification_type = "system"
+  title = "Skill Request Approved"
+  message = "Your request for Machine Learning has been approved"
+  link = "/profile/"
+  is_read = false
+  created_at = "2024-01-19 09:30:00"
+}
+
+' Relationships
+skillReq1 -- user1 : "requested by"
+skillReq1 -- admin : "reviewed by"
+skillReq1 ..> skill4 : "creates after approval"
+notif3 -- user1 : "recipient"
+notif3 -- admin : "sender"
+
+note right of skillReq1
+  Admin reviews pending
+  skill requests and either
+  approves or rejects them
+end note
+
+note bottom of skill4
+  New skill is created in
+  the system after admin
+  approval
+end note
+
+@enduml

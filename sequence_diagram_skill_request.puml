@@ -1,0 +1,123 @@
+@startuml Skill_Request_Sequence
+
+title Skill Barter Platform - Skill Request and Admin Approval
+
+actor "User\n(Alice)" as User
+participant "Profile View" as Profile
+participant "Skill Request\nService" as SkillReq
+participant "Database" as DB
+actor "Admin" as Admin
+participant "Admin\nDashboard" as AdminDash
+participant "Notification\nService" as Notif
+
+User -> Profile: Navigate to profile
+activate Profile
+Profile --> User: Display profile with skills
+deactivate Profile
+
+User -> Profile: Click "Request New Skill"
+activate Profile
+Profile --> User: Show skill request form
+deactivate Profile
+
+User -> Profile: Submit skill request\n(name="Machine Learning",\ncategory="Programming")
+activate Profile
+
+Profile -> SkillReq: Create skill request
+activate SkillReq
+
+SkillReq -> DB: Check if skill already exists
+activate DB
+DB --> SkillReq: Skill not found
+deactivate DB
+
+SkillReq -> DB: Create SkillRequest\n(requested_by=Alice,\nstatus=pending)
+activate DB
+DB --> SkillReq: Request created (id=1)
+deactivate DB
+
+SkillReq -> Notif: Notify admin
+activate Notif
+Notif -> Admin: Email notification\n"New skill request pending"
+deactivate Notif
+
+SkillReq --> Profile: Request submitted
+deactivate SkillReq
+
+Profile --> User: "Request submitted,\nwaiting for admin approval"
+deactivate Profile
+
+== Admin Reviews Request ==
+
+Admin -> AdminDash: Login to admin dashboard
+activate AdminDash
+
+AdminDash -> DB: Get pending skill requests
+activate DB
+DB --> AdminDash: Return pending requests
+deactivate DB
+
+AdminDash --> Admin: Display pending requests
+deactivate AdminDash
+
+Admin -> AdminDash: Click on request #1
+activate AdminDash
+
+AdminDash -> DB: Get request details
+activate DB
+DB --> AdminDash: Return request data
+deactivate DB
+
+AdminDash --> Admin: Show request details
+
+Admin -> Admin: Review request\n(check validity, duplication)
+
+alt Admin Rejects Request
+    Admin -> AdminDash: Reject with notes
+    AdminDash -> DB: Update SkillRequest\n(status=rejected,\nadmin_notes="Duplicate")
+    activate DB
+    DB --> AdminDash: Updated
+    deactivate DB
+    
+    AdminDash -> Notif: Notify user
+    activate Notif
+    Notif -> User: "Your request was rejected"
+    deactivate Notif
+    
+    AdminDash --> Admin: Request rejected
+    
+else Admin Approves Request
+    Admin -> AdminDash: Approve request
+    AdminDash -> DB: Update SkillRequest\n(status=approved,\nreviewed_by=Admin)
+    activate DB
+    DB --> AdminDash: Updated
+    deactivate DB
+    
+    AdminDash -> DB: Create new Skill\n(name="Machine Learning",\ncategory="Programming")
+    activate DB
+    DB --> AdminDash: Skill created (id=4)
+    deactivate DB
+    
+    AdminDash -> Notif: Notify user
+    activate Notif
+    Notif -> User: "Your skill request\nhas been approved!"
+    activate User
+    deactivate Notif
+    
+    AdminDash --> Admin: Request approved
+    deactivate AdminDash
+end
+
+User -> Profile: Refresh profile
+activate Profile
+
+Profile -> DB: Get available skills
+activate DB
+DB --> Profile: Return skills (including new one)
+deactivate DB
+
+Profile --> User: Show updated skill list\n(Machine Learning now available)
+deactivate Profile
+deactivate User
+
+@enduml

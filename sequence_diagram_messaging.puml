@@ -1,0 +1,122 @@
+@startuml Messaging_Sequence
+
+title Skill Barter Platform - Messaging Between Matched Users
+
+actor "User A\n(Alice)" as UserA
+participant "Message View" as MsgView
+participant "Conversation\nService" as ConvService
+participant "Database" as DB
+actor "User B\n(Bob)" as UserB
+participant "Notification\nService" as Notif
+
+UserA -> MsgView: Click "Message" on User B
+activate MsgView
+
+MsgView -> ConvService: Get or create conversation
+activate ConvService
+
+ConvService -> DB: Check if conversation exists
+activate DB
+DB --> ConvService: No conversation found
+deactivate DB
+
+ConvService -> DB: Verify accepted match
+activate DB
+DB --> ConvService: Match verified (status=accepted)
+deactivate DB
+
+ConvService -> DB: Create Conversation\n(participant1=Alice, participant2=Bob)
+activate DB
+DB --> ConvService: Conversation created (id=1)
+deactivate DB
+
+ConvService --> MsgView: Return conversation
+deactivate ConvService
+
+MsgView -> DB: Load message history
+activate DB
+DB --> MsgView: Return messages (empty)
+deactivate DB
+
+MsgView --> UserA: Display chat interface
+deactivate MsgView
+
+UserA -> MsgView: Type and send message\n"Hi Bob! When can we start?"
+activate MsgView
+
+MsgView -> MsgView: Validate message content
+
+alt Message Invalid
+    MsgView --> UserA: Show error message
+else Message Valid
+    MsgView -> DB: Create Message\n(conversation_id=1,\nsender=Alice,\ncontent="Hi Bob!...")
+    activate DB
+    DB --> MsgView: Message saved (id=1)
+    deactivate DB
+    
+    MsgView -> DB: Update conversation\ntimestamp
+    activate DB
+    DB --> MsgView: Conversation updated
+    deactivate DB
+    
+    MsgView -> Notif: Create notification for User B
+    activate Notif
+    Notif -> DB: Insert Notification
+    activate DB
+    DB --> Notif: Notification created
+    deactivate DB
+    
+    Notif -> UserB: Send real-time notification\n"Alice sent you a message"
+    activate UserB
+    deactivate Notif
+    
+    MsgView --> UserA: Message delivered ✓
+    deactivate MsgView
+end
+
+UserB -> MsgView: Open conversation
+activate MsgView
+
+MsgView -> DB: Load messages
+activate DB
+DB --> MsgView: Return messages
+deactivate DB
+
+MsgView -> DB: Mark messages as read\n(is_read=true)
+activate DB
+DB --> MsgView: Messages marked as read
+deactivate DB
+
+MsgView --> UserB: Display conversation
+deactivate MsgView
+
+UserB -> MsgView: Type and send reply\n"Hi Alice! I'm free this weekend"
+activate MsgView
+
+MsgView -> DB: Create Message\n(sender=Bob)
+activate DB
+DB --> MsgView: Message saved (id=2)
+deactivate DB
+
+MsgView -> Notif: Notify User A
+activate Notif
+Notif -> UserA: "Bob sent you a message"
+deactivate Notif
+deactivate UserB
+
+MsgView --> UserB: Message delivered ✓
+deactivate MsgView
+
+UserA -> MsgView: Open conversation
+activate MsgView
+
+MsgView -> DB: Mark new messages as read
+activate DB
+DB --> MsgView: Updated
+deactivate DB
+
+MsgView --> UserA: Show read receipt ✓✓
+deactivate MsgView
+deactivate UserA
+
+@enduml

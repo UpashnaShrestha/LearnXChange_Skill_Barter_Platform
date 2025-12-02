@@ -1,0 +1,223 @@
+{% extends 'admindashboard/base_admin.html' %}
+
+{% block title %}Settings{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">Admin Settings</h1>
+    <p class="page-subtitle">Manage your admin profile and preferences</p>
+</div>
+
+<div class="row g-4">
+    <!-- Profile Settings -->
+    <div class="col-xl-6">
+        <div class="table-card">
+            <h5 class="mb-4"><i class="fas fa-user me-2"></i>Profile Information</h5>
+            <form id="profileForm">
+                {% csrf_token %}
+                <div class="mb-3">
+                    <label class="form-label">Username</label>
+                    <input type="text" class="form-control" value="{{ user.username }}" disabled>
+                    <small class="text-muted">Username cannot be changed</small>
+                </div>
+                
+                <div class="mb-3">
+                    <label class="form-label">Email</label>
+                    <input type="email" class="form-control" name="email" value="{{ user.email }}" required>
+                </div>
+                
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">First Name</label>
+                        <input type="text" class="form-control" name="first_name" value="{{ user.first_name }}">
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Last Name</label>
+                        <input type="text" class="form-control" name="last_name" value="{{ user.last_name }}">
+                    </div>
+                </div>
+                
+                <button type="submit" class="btn btn-gold">
+                    <i class="fas fa-save me-2"></i>Save Changes
+                </button>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Account Information -->
+    <div class="col-xl-6">
+        <div class="table-card">
+            <h5 class="mb-4"><i class="fas fa-info-circle me-2"></i>Account Information</h5>
+            
+            <div class="mb-3">
+                <label class="form-label text-muted">Account Type</label>
+                <div>
+                    {% if user.is_superuser %}
+                    <span class="badge bg-danger">Superuser</span>
+                    {% elif user.is_staff %}
+                    <span class="badge bg-warning">Staff</span>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <div class="mb-3">
+                <label class="form-label text-muted">Member Since</label>
+                <div><strong>{{ user.date_joined|date:"F d, Y" }}</strong></div>
+            </div>
+            
+            <div class="mb-3">
+                <label class="form-label text-muted">Last Login</label>
+                <div><strong>{{ user.last_login|date:"F d, Y H:i" }}</strong></div>
+            </div>
+            
+            <div class="mb-3">
+                <label class="form-label text-muted">Account Status</label>
+                <div>
+                    {% if user.is_active %}
+                    <span class="badge bg-success">Active</span>
+                    {% else %}
+                    <span class="badge bg-secondary">Inactive</span>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Theme Settings -->
+<div class="row g-4 mt-2">
+    <div class="col-xl-6">
+        <div class="table-card">
+            <h5 class="mb-4"><i class="fas fa-palette me-2"></i>Appearance</h5>
+            
+            <div class="mb-3">
+                <label class="form-label">Theme Mode</label>
+                <div class="d-flex gap-3">
+                    <button class="btn btn-outline-primary" onclick="setTheme('light')">
+                        <i class="fas fa-sun me-2"></i>Light Mode
+                    </button>
+                    <button class="btn btn-outline-primary" onclick="setTheme('dark')">
+                        <i class="fas fa-moon me-2"></i>Dark Mode
+                    </button>
+                </div>
+            </div>
+            
+            <div class="alert alert-info mt-3">
+                <i class="fas fa-info-circle me-2"></i>
+                Your theme preference is saved locally in your browser.
+            </div>
+        </div>
+    </div>
+    
+    <!-- Quick Actions -->
+    <div class="col-xl-6">
+        <div class="table-card">
+            <h5 class="mb-4"><i class="fas fa-bolt me-2"></i>Quick Actions</h5>
+            
+            <div class="d-grid gap-2">
+                <a href="{% url 'admindashboard:dashboard' %}" class="btn btn-outline-primary">
+                    <i class="fas fa-home me-2"></i>Go to Dashboard
+                </a>
+                <a href="{% url 'admindashboard:users' %}" class="btn btn-outline-success">
+                    <i class="fas fa-users me-2"></i>Manage Users
+                </a>
+                <a href="{% url 'admindashboard:analytics' %}" class="btn btn-outline-info">
+                    <i class="fas fa-chart-line me-2"></i>View Analytics
+                </a>
+                <a href="{% url 'home' %}" class="btn btn-outline-secondary">
+                    <i class="fas fa-arrow-left me-2"></i>Back to Main Site
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- System Information -->
+<div class="row g-4 mt-2">
+    <div class="col-12">
+        <div class="table-card">
+            <h5 class="mb-4"><i class="fas fa-server me-2"></i>System Information</h5>
+            
+            <div class="row">
+                <div class="col-md-3">
+                    <div class="text-center p-3">
+                        <div class="stat-card-icon gold mx-auto mb-2" style="width: 50px; height: 50px;">
+                            <i class="fas fa-code"></i>
+                        </div>
+                        <div class="stat-label">Platform</div>
+                        <div><strong>LearnXChange</strong></div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="text-center p-3">
+                        <div class="stat-card-icon green mx-auto mb-2" style="width: 50px; height: 50px;">
+                            <i class="fab fa-python"></i>
+                        </div>
+                        <div class="stat-label">Framework</div>
+                        <div><strong>Django 4.2.7</strong></div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="text-center p-3">
+                        <div class="stat-card-icon blue mx-auto mb-2" style="width: 50px; height: 50px;">
+                            <i class="fab fa-bootstrap"></i>
+                        </div>
+                        <div class="stat-label">UI Framework</div>
+                        <div><strong>Bootstrap 5</strong></div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="text-center p-3">
+                        <div class="stat-card-icon purple mx-auto mb-2" style="width: 50px; height: 50px;">
+                            <i class="fas fa-database"></i>
+                        </div>
+                        <div class="stat-label">Database</div>
+                        <div><strong>SQLite</strong></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Profile form submission
+    document.getElementById('profileForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        const formData = new FormData(this);
+        
+        fetch('{% url "admindashboard:settings" %}', {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': csrftoken
+            },
+            body: formData
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.status === 'success') {
+                showToast('Success', data.message, 'success');
+            } else {
+                showToast('Error', data.message || 'An error occurred', 'error');
+            }
+        })
+        .catch(error => {
+            showToast('Error', 'An error occurred', 'error');
+        });
+    });
+
+    // Theme setter
+    function setTheme(theme) {
+        document.documentElement.setAttribute('data-theme', theme);
+        localStorage.setItem('adminTheme', theme);
+        
+        const icon = document.getElementById('themeToggle').querySelector('i');
+        icon.className = theme === 'light' ? 'fas fa-moon' : 'fas fa-sun';
+        
+        showToast('Theme Changed', `Switched to ${theme} mode`, 'success');
+    }
+</script>
+{% endblock %}

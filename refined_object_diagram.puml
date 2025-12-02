@@ -1,0 +1,394 @@
+@startuml Refined_Object_Diagram
+
+title Skill Barter Platform - Refined Object Diagram (Sample Scenario)
+
+'==============================================================================
+' SCENARIO: User "Alice" matches with "Bob" and exchanges messages
+'==============================================================================
+
+'==============================================================================
+' USER OBJECTS
+'==============================================================================
+
+object "alice : User" as alice {
+  id = 1
+  username = "alice_dev"
+  email = "alice@example.com"
+  is_active = true
+  is_staff = false
+  date_joined = "2024-01-15"
+  last_login = "2024-11-06 14:30:00"
+}
+
+object "aliceProfile : UserProfile" as aliceProfile {
+  id = 1
+  user_id = 1
+  bio = "Full-stack developer looking to learn graphic design"
+  location = "Kathmandu, Nepal"
+  is_profile_complete = true
+  created_at = "2024-01-15"
+}
+
+object "bob : User" as bob {
+  id = 2
+  username = "bob_designer"
+  email = "bob@example.com"
+  is_active = true
+  is_staff = false
+  date_joined = "2024-01-20"
+  last_login = "2024-11-06 15:00:00"
+}
+
+object "bobProfile : UserProfile" as bobProfile {
+  id = 2
+  user_id = 2
+  bio = "Graphic designer wanting to learn web development"
+  location = "Pokhara, Nepal"
+  is_profile_complete = true
+  created_at = "2024-01-20"
+}
+
+object "admin : User" as admin {
+  id = 3
+  username = "UpashnaAdmin"
+  email = "admin@learnxchange.com"
+  is_active = true
+  is_staff = true
+  is_superuser = true
+  date_joined = "2024-01-01"
+  last_login = "2024-11-06 16:00:00"
+}
+
+'==============================================================================
+' SKILL OBJECTS
+'==============================================================================
+
+object "webDev : Skill" as webDev {
+  id = 1
+  name = "Web Development"
+  category = "Technology"
+  is_active = true
+  created_by = 3
+  created_at = "2024-01-01"
+}
+
+object "graphicDesign : Skill" as graphicDesign {
+  id = 2
+  name = "Graphic Design"
+  category = "Design"
+  is_active = true
+  created_by = 3
+  created_at = "2024-01-01"
+}
+
+object "aliceOffering : UserSkill" as aliceOffering {
+  id = 1
+  user_id = 1
+  skill_id = 1
+  skill_type = "OFFERING"
+  proficiency_level = "ADVANCED"
+  years_of_experience = 5
+  created_at = "2024-01-15"
+}
+
+object "aliceSeeking : UserSkill" as aliceSeeking {
+  id = 2
+  user_id = 1
+  skill_id = 2
+  skill_type = "SEEKING"
+  proficiency_level = "BEGINNER"
+  years_of_experience = 0
+  created_at = "2024-01-15"
+}
+
+object "bobOffering : UserSkill" as bobOffering {
+  id = 3
+  user_id = 2
+  skill_id = 2
+  skill_type = "OFFERING"
+  proficiency_level = "EXPERT"
+  years_of_experience = 8
+  created_at = "2024-01-20"
+}
+
+object "bobSeeking : UserSkill" as bobSeeking {
+  id = 4
+  user_id = 2
+  skill_id = 1
+  skill_type = "SEEKING"
+  proficiency_level = "BEGINNER"
+  years_of_experience = 0
+  created_at = "2024-01-20"
+}
+
+'==============================================================================
+' MATCH REQUEST & FOLLOW OBJECTS
+'==============================================================================
+
+object "matchRequest1 : MatchRequest" as matchRequest1 {
+  id = 1
+  sender_id = 1
+  receiver_id = 2
+  status = "ACCEPTED"
+  message = "Hi Bob! I'd love to learn design from you!"
+  created_at = "2024-02-01 10:00:00"
+  updated_at = "2024-02-01 14:30:00"
+  expires_at = "2024-03-02 10:00:00"
+}
+
+object "follow1 : Follow" as follow1 {
+  id = 1
+  follower_id = 1
+  following_id = 2
+  is_mutual = true
+  created_at = "2024-02-01 14:30:00"
+}
+
+object "follow2 : Follow" as follow2 {
+  id = 2
+  follower_id = 2
+  following_id = 1
+  is_mutual = true
+  created_at = "2024-02-01 14:30:00"
+}
+
+'==============================================================================
+' CONVERSATION & MESSAGE OBJECTS
+'==============================================================================
+
+object "conversation1 : Conversation" as conversation1 {
+  id = 1
+  participant_1_id = 1
+  participant_2_id = 2
+  is_active = true
+  created_at = "2024-02-01 14:30:00"
+  updated_at = "2024-11-06 15:30:00"
+}
+
+object "message1 : Message" as message1 {
+  id = 1
+  conversation_id = 1
+  sender_id = 1
+  content = "Thanks for accepting! When can we start?"
+  is_read = true
+  is_edited = false
+  is_deleted = false
+  created_at = "2024-02-01 15:00:00"
+  read_at = "2024-02-01 15:05:00"
+}
+
+object "message2 : Message" as message2 {
+  id = 2
+  conversation_id = 1
+  sender_id = 2
+  content = "How about this weekend? We can start with basics."
+  is_read = true
+  is_edited = false
+  is_deleted = false
+  created_at = "2024-02-01 15:10:00"
+  read_at = "2024-02-01 15:15:00"
+}
+
+object "message3 : Message" as message3 {
+  id = 3
+  conversation_id = 1
+  sender_id = 1
+  content = "Perfect! Looking forward to it."
+  is_read = false
+  is_edited = false
+  is_deleted = false
+  created_at = "2024-11-06 15:30:00"
+  read_at = null
+}
+
+'==============================================================================
+' NOTIFICATION OBJECTS
+'==============================================================================
+
+object "notif1 : Notification" as notif1 {
+  id = 1
+  user_id = 2
+  notification_type = "MATCH_REQUEST"
+  title = "New Match Request"
+  message = "alice_dev sent you a match request"
+  is_read = true
+  is_displayed = true
+  link = "/matches/requests/"
+  created_at = "2024-02-01 10:00:00"
+  read_at = "2024-02-01 14:00:00"
+}
+
+object "notif2 : Notification" as notif2 {
+  id = 2
+  user_id = 1
+  notification_type = "MATCH_REQUEST"
+  title = "Match Request Accepted"
+  message = "bob_designer accepted your match request"
+  is_read = true
+  is_displayed = true
+  link = "/matches/"
+  created_at = "2024-02-01 14:30:00"
+  read_at = "2024-02-01 14:35:00"
+}
+
+object "notif3 : Notification" as notif3 {
+  id = 3
+  user_id = 2
+  notification_type = "MESSAGE"
+  title = "New Message"
+  message = "alice_dev sent you a message"
+  is_read = false
+  is_displayed = false
+  link = "/messages/1/"
+  created_at = "2024-11-06 15:30:00"
+  read_at = null
+}
+
+'==============================================================================
+' SKILL REQUEST OBJECT
+'==============================================================================
+
+object "skillReq1 : SkillRequest" as skillReq1 {
+  id = 1
+  user_id = 1
+  skill_name = "Machine Learning"
+  category = "Technology"
+  description = "AI and ML algorithms"
+  status = "APPROVED"
+  admin_notes = "Valid skill request"
+  created_at = "2024-01-16"
+  reviewed_at = "2024-01-17"
+  reviewed_by = 3
+}
+
+'==============================================================================
+' ADVERTISEMENT OBJECTS
+'==============================================================================
+
+object "ad1 : Advertisement" as ad1 {
+  id = 1
+  title = "NCCS College - Enroll Now"
+  description = "Quality education in IT"
+  ad_type = "BANNER"
+  is_active = true
+  start_date = "2024-01-01"
+  end_date = "2024-12-31"
+  created_by = 3
+  created_at = "2024-01-01"
+}
+
+object "impression1 : AdImpression" as impression1 {
+  id = 1
+  ad_id = 1
+  user_id = 1
+  page = "/explore/"
+  created_at = "2024-11-06 14:30:00"
+  ip_address = "192.168.1.100"
+}
+
+object "click1 : AdClick" as click1 {
+  id = 1
+  ad_id = 1
+  user_id = 1
+  created_at = "2024-11-06 14:31:00"
+  ip_address = "192.168.1.100"
+}
+
+'==============================================================================
+' ADMIN ACTION OBJECT
+'==============================================================================
+
+object "action1 : AdminAction" as action1 {
+  id = 1
+  admin_id = 3
+  action_type = "APPROVE"
+  target_user_id = 1
+  reason = "Approved skill request for Machine Learning"
+  created_at = "2024-01-17"
+  expires_at = null
+}
+
+'==============================================================================
+' RELATIONSHIPS
+'==============================================================================
+
+alice -- aliceProfile
+bob -- bobProfile
+
+alice -- aliceOffering
+alice -- aliceSeeking
+bob -- bobOffering
+bob -- bobSeeking
+
+webDev -- aliceOffering
+graphicDesign -- aliceSeeking
+graphicDesign -- bobOffering
+webDev -- bobSeeking
+
+alice -- matchRequest1 : sends >
+bob -- matchRequest1 : receives >
+
+matchRequest1 -- follow1 : creates >
+matchRequest1 -- follow2 : creates >
+matchRequest1 -- conversation1 : creates >
+
+alice -- follow1 : follower
+bob -- follow1 : following
+bob -- follow2 : follower
+alice -- follow2 : following
+
+conversation1 -- message1
+conversation1 -- message2
+conversation1 -- message3
+
+alice -- message1 : sends
+bob -- message2 : sends
+alice -- message3 : sends
+
+bob -- notif1 : receives
+alice -- notif2 : receives
+bob -- notif3 : receives
+
+alice -- skillReq1 : submits
+admin -- skillReq1 : reviews
+
+admin -- ad1 : creates
+ad1 -- impression1
+ad1 -- click1
+alice -- impression1 : views
+alice -- click1 : clicks
+
+admin -- action1 : performs
+
+'==============================================================================
+' NOTES
+'==============================================================================
+
+note top of alice
+  Alice is offering Web Development
+  and seeking Graphic Design skills
+end note
+
+note top of bob
+  Bob is offering Graphic Design
+  and seeking Web Development skills
+  (Perfect match!)
+end note
+
+note bottom of matchRequest1
+  Match request accepted,
+  creating mutual follows
+  and conversation
+end note
+
+note bottom of conversation1
+  Active conversation with
+  3 messages exchanged
+end note
+
+note bottom of notif3
+  Unread notification for
+  Bob about new message
+end note
+
+@enduml

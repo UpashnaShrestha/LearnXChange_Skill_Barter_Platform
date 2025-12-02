@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Cancel Session - Skill Barter{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-6">
+            <div class="card shadow-lg border-0 rounded-4">
+                <div class="card-header bg-danger text-white py-4">
+                    <h3 class="mb-0">
+                        <i class="fas fa-exclamation-triangle me-2"></i>Cancel Session
+                    </h3>
+                </div>
+                <div class="card-body p-4">
+                    <div class="alert alert-warning">
+                        <i class="fas fa-info-circle me-2"></i>
+                        <strong>Are you sure you want to cancel this session?</strong>
+                        <p class="mb-0 mt-2">This action cannot be undone. The other participant will be notified.</p>
+                    </div>
+
+                    <div class="session-summary mb-4">
+                        <h5 class="mb-3">Session Details:</h5>
+                        <p><strong>Topic:</strong> {{ session.topic }}</p>
+                        <p><strong>Date:</strong> {{ session.date|date:"F d, Y" }}</p>
+                        <p><strong>Time:</strong> {{ session.start_time|time:"g:i A" }} - {{ session.end_time|time:"g:i A" }}</p>
+                        <p><strong>With:</strong> {% if user == session.creator %}{{ session.participant.username }}{% else %}{{ session.creator.username }}{% endif %}</p>
+                    </div>
+
+                    <form method="post">
+                        {% csrf_token %}
+                        
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">
+                                <i class="fas fa-comment me-2"></i>Cancellation Reason (Optional)
+                            </label>
+                            <textarea name="cancellation_reason" class="form-control" rows="3" 
+                                      placeholder="Let the other person know why you're cancelling..."></textarea>
+                            <small class="form-text text-muted">
+                                Providing a reason helps maintain good communication.
+                            </small>
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-danger btn-lg">
+                                <i class="fas fa-times-circle me-2"></i>Yes, Cancel Session
+                            </button>
+                            <a href="{% url 'session_detail' session.pk %}" class="btn btn-outline-secondary btn-lg">
+                                <i class="fas fa-arrow-left me-2"></i>Go Back
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.session-summary {
+    background: #f9fafb;
+    border-left: 4px solid #667eea;
+    padding: 20px;
+    border-radius: 8px;
+}
+
+.session-summary p {
+    margin-bottom: 10px;
+}
+</style>
+{% endblock %}

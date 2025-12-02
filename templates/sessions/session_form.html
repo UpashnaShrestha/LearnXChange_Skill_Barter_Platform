@@ -1,0 +1,146 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ action }} Session - Skill Barter{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow-lg border-0 rounded-4">
+                <div class="card-header bg-gradient text-white py-4">
+                    <h3 class="mb-0">
+                        <i class="fas fa-{% if action == 'Create' %}plus-circle{% else %}edit{% endif %} me-2"></i>
+                        {{ action }} Learning Session
+                    </h3>
+                </div>
+                <div class="card-body p-4">
+                    <form method="post">
+                        {% csrf_token %}
+                        
+                        {% if form.non_field_errors %}
+                            <div class="alert alert-danger">
+                                {{ form.non_field_errors }}
+                            </div>
+                        {% endif %}
+                        
+                        <!-- Participant -->
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">
+                                <i class="fas fa-user me-2"></i>{{ form.participant.label }}
+                            </label>
+                            {{ form.participant }}
+                            {% if form.participant.help_text %}
+                                <small class="form-text text-muted d-block">{{ form.participant.help_text }}</small>
+                            {% endif %}
+                            {% if form.participant.errors %}
+                                <div class="text-danger mt-1">{{ form.participant.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                        
+                        <!-- Topic -->
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">
+                                <i class="fas fa-book me-2"></i>{{ form.topic.label }}
+                            </label>
+                            {{ form.topic }}
+                            {% if form.topic.help_text %}
+                                <small class="form-text text-muted d-block">{{ form.topic.help_text }}</small>
+                            {% endif %}
+                            {% if form.topic.errors %}
+                                <div class="text-danger mt-1">{{ form.topic.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                        
+                        <!-- Description -->
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">
+                                <i class="fas fa-align-left me-2"></i>{{ form.description.label }}
+                            </label>
+                            {{ form.description }}
+                            {% if form.description.help_text %}
+                                <small class="form-text text-muted d-block">{{ form.description.help_text }}</small>
+                            {% endif %}
+                            {% if form.description.errors %}
+                                <div class="text-danger mt-1">{{ form.description.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                        
+                        <!-- Date -->
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">
+                                <i class="fas fa-calendar me-2"></i>{{ form.date.label }}
+                            </label>
+                            {{ form.date }}
+                            {% if form.date.help_text %}
+                                <small class="form-text text-muted d-block">{{ form.date.help_text }}</small>
+                            {% endif %}
+                            {% if form.date.errors %}
+                                <div class="text-danger mt-1">{{ form.date.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                        
+                        <!-- Time -->
+                        <div class="row">
+                            <div class="col-md-6 mb-4">
+                                <label class="form-label fw-bold">
+                                    <i class="fas fa-clock me-2"></i>{{ form.start_time.label }}
+                                </label>
+                                {{ form.start_time }}
+                                {% if form.start_time.help_text %}
+                                    <small class="form-text text-muted d-block">{{ form.start_time.help_text }}</small>
+                                {% endif %}
+                                {% if form.start_time.errors %}
+                                    <div class="text-danger mt-1">{{ form.start_time.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-6 mb-4">
+                                <label class="form-label fw-bold">
+                                    <i class="fas fa-clock me-2"></i>{{ form.end_time.label }}
+                                </label>
+                                {{ form.end_time }}
+                                {% if form.end_time.help_text %}
+                                    <small class="form-text text-muted d-block">{{ form.end_time.help_text }}</small>
+                                {% endif %}
+                                {% if form.end_time.errors %}
+                                    <div class="text-danger mt-1">{{ form.end_time.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <!-- Buttons -->
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-gradient btn-lg">
+                                <i class="fas fa-{% if action == 'Create' %}check{% else %}save{% endif %} me-2"></i>
+                                {{ action }} Session
+                            </button>
+                            <a href="{% url 'session_calendar' %}" class="btn btn-outline-secondary btn-lg">
+                                <i class="fas fa-times me-2"></i>Cancel
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.bg-gradient {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+
+.btn-gradient {
+    background: linear-gradient(135deg, #f97316 0%, #f59e0b 100%);
+    border: none;
+    color: white;
+    font-weight: 600;
+}
+
+.btn-gradient:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(249, 115, 22, 0.4);
+    color: white;
+}
+</style>
+{% endblock %}

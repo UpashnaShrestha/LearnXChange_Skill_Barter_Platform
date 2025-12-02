@@ -1,0 +1,131 @@
+{% extends 'base.html' %}
+
+{% block title %}My Skills - Skill Barter{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row">
+        <div class="col-12">
+            <h2 class="mb-4">
+                <i class="fas fa-star me-2 text-primary"></i>My Skills
+            </h2>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-6 mb-4">
+            <div class="card skill-card learning-card">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-graduation-cap me-2"></i>Skills I Want to Learn
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if learning_skills %}
+                        {% regroup learning_skills by category as learning_categories %}
+                        {% for category in learning_categories %}
+                            <div class="skill-category mb-3">
+                                <h6 class="text-muted">{{ category.grouper }}</h6>
+                                <div class="skill-badges">
+                                    {% for skill in category.list %}
+                                        <span class="badge bg-success me-1 mb-1">{{ skill.name }}</span>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="text-center py-4">
+                            <i class="fas fa-book-open fa-3x text-muted mb-3"></i>
+                            <p class="text-muted">No learning skills selected yet.</p>
+                            <a href="{% url 'profile' %}" class="btn btn-success">
+                                <i class="fas fa-plus me-2"></i>Add Skills to Learn
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 mb-4">
+            <div class="card skill-card teaching-card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-chalkboard-teacher me-2"></i>Skills I Can Teach
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if teaching_skills %}
+                        {% regroup teaching_skills by category as teaching_categories %}
+                        {% for category in teaching_categories %}
+                            <div class="skill-category mb-3">
+                                <h6 class="text-muted">{{ category.grouper }}</h6>
+                                <div class="skill-badges">
+                                    {% for skill in category.list %}
+                                        <span class="badge bg-primary me-1 mb-1">{{ skill.name }}</span>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="text-center py-4">
+                            <i class="fas fa-chalkboard fa-3x text-muted mb-3"></i>
+                            <p class="text-muted">No teaching skills selected yet.</p>
+                            <a href="{% url 'profile' %}" class="btn btn-primary">
+                                <i class="fas fa-plus me-2"></i>Add Skills to Teach
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body text-center">
+                    <h5 class="card-title">Want to update your skills?</h5>
+                    <p class="text-muted">Edit your profile to add or remove skills</p>
+                    <div class="d-flex justify-content-center gap-3">
+                        <a href="{% url 'profile' %}" class="btn btn-primary">
+                            <i class="fas fa-edit me-2"></i>Edit Profile
+                        </a>
+                        <a href="{% url 'explore' %}" class="btn btn-success">
+                            <i class="fas fa-compass me-2"></i>Find Matches
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.skill-card {
+    border: none;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    border-radius: 8px;
+}
+
+.learning-card {
+    border-left: 4px solid var(--success-color);
+}
+
+.teaching-card {
+    border-left: 4px solid var(--primary-color);
+}
+
+.skill-category h6 {
+    font-size: 0.9rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 0.5rem;
+}
+
+.skill-badges .badge {
+    font-size: 0.85rem;
+    padding: 0.5rem 1rem;
+    font-weight: 500;
+}
+</style>
+{% endblock %}

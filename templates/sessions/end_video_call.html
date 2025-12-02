@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}End Video Call - {{ session.topic }}{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card shadow-lg border-0 rounded-4">
+                <div class="card-header bg-danger text-white py-4">
+                    <h4 class="mb-0">
+                        <i class="fas fa-phone-slash me-2"></i>End Video Call
+                    </h4>
+                </div>
+                <div class="card-body p-4">
+                    <div class="text-center mb-4">
+                        <i class="fas fa-video-slash fa-4x text-danger mb-3"></i>
+                        <h5>{{ session.topic }}</h5>
+                        <p class="text-muted">
+                            {% if other_user %}with {{ other_user.username }}<br>{% endif %}
+                            {{ session.date|date:"M d, Y" }} at {{ session.start_time|time:"g:i A" }}
+                        </p>
+                    </div>
+                    
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle me-2"></i>
+                        Would you like to mark this session as completed?
+                    </div>
+                    
+                    <form method="post">
+                        {% csrf_token %}
+                        
+                        <div class="mb-4">
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="mark_completed" id="markYes" value="yes" checked>
+                                <label class="form-check-label" for="markYes">
+                                    <strong>Yes, mark as completed</strong>
+                                    <small class="d-block text-muted">The session was successful and should be marked as completed</small>
+                                </label>
+                            </div>
+                            <div class="form-check mt-3">
+                                <input class="form-check-input" type="radio" name="mark_completed" id="markNo" value="no">
+                                <label class="form-check-label" for="markNo">
+                                    <strong>No, keep as upcoming</strong>
+                                    <small class="d-block text-muted">I'll mark it as completed later</small>
+                                </label>
+                            </div>
+                        </div>
+                        
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-danger flex-fill">
+                                <i class="fas fa-check me-1"></i>Confirm
+                            </button>
+                            <a href="{% url 'session_join_video' session.pk %}" class="btn btn-outline-secondary flex-fill">
+                                <i class="fas fa-arrow-left me-1"></i>Back to Call
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.form-check-input:checked {
+    background-color: #dc3545;
+    border-color: #dc3545;
+}
+</style>
+{% endblock %}

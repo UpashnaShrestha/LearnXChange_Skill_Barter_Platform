@@ -1,0 +1,411 @@
+{% extends 'admindashboard/base_admin.html' %}
+
+{% block title %}Dashboard Overview{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">Dashboard Overview</h1>
+    <p class="page-subtitle">Welcome back, {{ user.username }}! Here's what's happening with your platform.</p>
+</div>
+
+<!-- Statistics Cards -->
+<div class="row g-4 mb-4">
+    <div class="col-xl-3 col-md-6">
+        <div class="stat-card">
+            <div class="stat-card-icon gold">
+                <i class="fas fa-users"></i>
+            </div>
+            <div class="stat-number" data-count="{{ total_users }}">0</div>
+            <div class="stat-label">Total Users</div>
+            <div class="stat-change positive">
+                <i class="fas fa-arrow-up"></i> {{ new_users_this_month }} this month
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-xl-3 col-md-6">
+        <div class="stat-card">
+            <div class="stat-card-icon green">
+                <i class="fas fa-lightbulb"></i>
+            </div>
+            <div class="stat-number" data-count="{{ total_skills }}">0</div>
+            <div class="stat-label">Total Skills</div>
+            <div class="stat-change positive">
+                <i class="fas fa-check-circle"></i> Active
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-xl-3 col-md-6">
+        <div class="stat-card">
+            <div class="stat-card-icon blue">
+                <i class="fas fa-handshake"></i>
+            </div>
+            <div class="stat-number" data-count="{{ accepted_matches }}">0</div>
+            <div class="stat-label">Accepted Matches</div>
+            <div class="stat-change">
+                <i class="fas fa-clock"></i> {{ pending_matches }} pending
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-xl-3 col-md-6">
+        <div class="stat-card">
+            <div class="stat-card-icon purple">
+                <i class="fas fa-comments"></i>
+            </div>
+            <div class="stat-number" data-count="{{ total_messages }}">0</div>
+            <div class="stat-label">Total Messages</div>
+            <div class="stat-change positive">
+                <i class="fas fa-fire"></i> {{ active_users }} active users
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Additional Stats Row -->
+<div class="row g-4 mb-4">
+    <div class="col-xl-4 col-md-6">
+        <div class="stat-card">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="stat-number" style="font-size: 2rem;" data-count="{{ total_conversations }}">0</div>
+                    <div class="stat-label">Conversations</div>
+                </div>
+                <div class="stat-card-icon blue" style="margin: 0;">
+                    <i class="fas fa-envelope"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-xl-4 col-md-6">
+        <div class="stat-card">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="stat-number" style="font-size: 2rem;" data-count="{{ total_notifications }}">0</div>
+                    <div class="stat-label">Notifications</div>
+                </div>
+                <div class="stat-card-icon gold" style="margin: 0;">
+                    <i class="fas fa-bell"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-xl-4 col-md-6">
+        <div class="stat-card">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="stat-number" style="font-size: 2rem;" data-count="{{ total_follows }}">0</div>
+                    <div class="stat-label">Follow Connections</div>
+                </div>
+                <div class="stat-card-icon green" style="margin: 0;">
+                    <i class="fas fa-user-friends"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Charts Row -->
+<div class="row g-4 mb-4">
+    <div class="col-xl-8">
+        <div class="table-card">
+            <h5 class="mb-4"><i class="fas fa-chart-pie me-2"></i>Skill Categories Distribution</h5>
+            <canvas id="skillCategoriesChart" height="100"></canvas>
+        </div>
+    </div>
+    
+    <div class="col-xl-4">
+        <div class="table-card">
+            <h5 class="mb-4"><i class="fas fa-chart-bar me-2"></i>Match Status</h5>
+            <canvas id="matchStatusChart"></canvas>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Activity Tables -->
+<div class="row g-4 mb-4">
+    <div class="col-xl-6">
+        <div class="table-card">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="mb-0"><i class="fas fa-user-plus me-2"></i>Recent Users</h5>
+                <a href="{% url 'admindashboard:users' %}" class="btn btn-sm btn-gold">View All</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Username</th>
+                            <th>Email</th>
+                            <th>Joined</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for user in recent_users %}
+                        <tr>
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    <div class="user-avatar" style="width: 32px; height: 32px; font-size: 0.875rem; margin-right: 0.75rem;">
+                                        {{ user.username|slice:":1"|upper }}
+                                    </div>
+                                    <strong>{{ user.username }}</strong>
+                                </div>
+                            </td>
+                            <td>{{ user.email }}</td>
+                            <td>{{ user.date_joined|date:"M d, Y" }}</td>
+                            <td>
+                                {% if user.is_active %}
+                                <span class="badge bg-success">Active</span>
+                                {% else %}
+                                <span class="badge bg-secondary">Inactive</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="4" class="text-center text-muted">No users yet</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-xl-6">
+        <div class="table-card">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="mb-0"><i class="fas fa-handshake me-2"></i>Recent Matches</h5>
+                <a href="{% url 'admindashboard:matches' %}" class="btn btn-sm btn-green">View All</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>From</th>
+                            <th>To</th>
+                            <th>Status</th>
+                            <th>Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for match in recent_matches %}
+                        <tr>
+                            <td>{{ match.sender.username }}</td>
+                            <td>{{ match.receiver.username }}</td>
+                            <td>
+                                {% if match.status == 'pending' %}
+                                <span class="badge bg-warning">Pending</span>
+                                {% elif match.status == 'accepted' %}
+                                <span class="badge bg-success">Accepted</span>
+                                {% else %}
+                                <span class="badge bg-danger">Rejected</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ match.created_at|date:"M d" }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="4" class="text-center text-muted">No matches yet</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Messages -->
+<div class="row g-4">
+    <div class="col-12">
+        <div class="table-card">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="mb-0"><i class="fas fa-comments me-2"></i>Recent Messages</h5>
+                <a href="{% url 'admindashboard:messages' %}" class="btn btn-sm btn-gold">View All</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Sender</th>
+                            <th>Message</th>
+                            <th>Type</th>
+                            <th>Time</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for message in recent_messages %}
+                        <tr>
+                            <td>
+                                <strong>{{ message.sender.username }}</strong>
+                            </td>
+                            <td>
+                                {{ message.content|truncatewords:10 }}
+                            </td>
+                            <td>
+                                {% if message.message_type == 'text' %}
+                                <i class="fas fa-comment text-primary"></i> Text
+                                {% elif message.message_type == 'image' %}
+                                <i class="fas fa-image text-success"></i> Image
+                                {% else %}
+                                <i class="fas fa-file text-info"></i> File
+                                {% endif %}
+                            </td>
+                            <td>{{ message.created_at|timesince }} ago</td>
+                            <td>
+                                {% if message.is_read %}
+                                <span class="badge bg-success">Read</span>
+                                {% else %}
+                                <span class="badge bg-warning">Unread</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="5" class="text-center text-muted">No messages yet</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Animated counters
+    document.addEventListener('DOMContentLoaded', function() {
+        const counters = document.querySelectorAll('.stat-number[data-count]');
+        
+        counters.forEach(counter => {
+            const target = parseInt(counter.getAttribute('data-count'));
+            const duration = 2000; // 2 seconds
+            const increment = target / (duration / 16); // 60fps
+            let current = 0;
+            
+            const updateCounter = () => {
+                current += increment;
+                if (current < target) {
+                    counter.textContent = Math.floor(current);
+                    requestAnimationFrame(updateCounter);
+                } else {
+                    counter.textContent = target;
+                }
+            };
+            
+            updateCounter();
+        });
+    });
+
+    // Skill Categories Chart
+    const skillCategoriesCtx = document.getElementById('skillCategoriesChart').getContext('2d');
+    const skillCategoriesChart = new Chart(skillCategoriesCtx, {
+        type: 'bar',
+        data: {
+            labels: [{% for cat in skill_categories %}'{{ cat.category }}'{% if not forloop.last %}, {% endif %}{% endfor %}],
+            datasets: [{
+                label: 'Number of Skills',
+                data: [{% for cat in skill_categories %}{{ cat.count }}{% if not forloop.last %}, {% endif %}{% endfor %}],
+                backgroundColor: [
+                    'rgba(212, 175, 55, 0.8)',
+                    'rgba(45, 80, 22, 0.8)',
+                    'rgba(13, 110, 253, 0.8)',
+                    'rgba(111, 66, 193, 0.8)',
+                    'rgba(220, 53, 69, 0.8)',
+                    'rgba(13, 202, 240, 0.8)',
+                ],
+                borderColor: [
+                    'rgba(212, 175, 55, 1)',
+                    'rgba(45, 80, 22, 1)',
+                    'rgba(13, 110, 253, 1)',
+                    'rgba(111, 66, 193, 1)',
+                    'rgba(220, 53, 69, 1)',
+                    'rgba(13, 202, 240, 1)',
+                ],
+                borderWidth: 2,
+                borderRadius: 8,
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: true,
+            plugins: {
+                legend: {
+                    display: false
+                },
+                tooltip: {
+                    backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                    padding: 12,
+                    cornerRadius: 8,
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        stepSize: 1
+                    },
+                    grid: {
+                        color: 'rgba(0, 0, 0, 0.05)'
+                    }
+                },
+                x: {
+                    grid: {
+                        display: false
+                    }
+                }
+            }
+        }
+    });
+
+    // Match Status Chart
+    const matchStatusCtx = document.getElementById('matchStatusChart').getContext('2d');
+    const matchStatusChart = new Chart(matchStatusCtx, {
+        type: 'doughnut',
+        data: {
+            labels: ['Pending', 'Accepted', 'Rejected'],
+            datasets: [{
+                data: [{{ pending_matches }}, {{ accepted_matches }}, {{ rejected_matches }}],
+                backgroundColor: [
+                    'rgba(255, 193, 7, 0.8)',
+                    'rgba(40, 167, 69, 0.8)',
+                    'rgba(220, 53, 69, 0.8)',
+                ],
+                borderColor: [
+                    'rgba(255, 193, 7, 1)',
+                    'rgba(40, 167, 69, 1)',
+                    'rgba(220, 53, 69, 1)',
+                ],
+                borderWidth: 2,
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: true,
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                    labels: {
+                        padding: 15,
+                        font: {
+                            size: 12
+                        }
+                    }
+                },
+                tooltip: {
+                    backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                    padding: 12,
+                    cornerRadius: 8,
+                }
+            }
+        }
+    });
+</script>
+{% endblock %}

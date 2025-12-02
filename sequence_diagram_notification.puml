@@ -1,0 +1,139 @@
+@startuml Notification_System_Sequence
+
+title Skill Barter Platform - Notification System Flow
+
+actor "User A\n(Alice)" as UserA
+participant "Web Interface" as Web
+participant "Notification\nService" as NotifService
+participant "Database" as DB
+actor "User B\n(Bob)" as UserB
+participant "Real-time\nWebSocket" as WS
+
+== User A Follows User B ==
+
+UserA -> Web: Click "Follow" on User B's profile
+activate Web
+
+Web -> DB: Create Follow record\n(follower=Alice, followed=Bob)
+activate DB
+DB --> Web: Follow created
+deactivate DB
+
+Web -> NotifService: Trigger follow notification
+activate NotifService
+
+NotifService -> NotifService: Create notification data\n(type=follow,\nrecipient=Bob,\nsender=Alice)
+
+NotifService -> DB: Insert Notification
+activate DB
+DB --> NotifService: Notification created (id=1)
+deactivate DB
+
+NotifService -> WS: Send real-time notification
+activate WS
+WS -> UserB: Push notification\n"Alice started following you"
+activate UserB
+deactivate WS
+
+NotifService --> Web: Notification sent
+deactivate NotifService
+
+Web --> UserA: "Now following Bob"
+deactivate Web
+
+== User B Checks Notifications ==
+
+UserB -> Web: Click notification bell icon
+activate Web
+
+Web -> DB: Get unread notifications\n(recipient=Bob, is_read=false)
+activate DB
+DB --> Web: Return notifications list
+deactivate DB
+
+Web --> UserB: Display notification dropdown\n(1 unread: "Alice started following you")
+
+UserB -> Web: Click on notification
+Web -> DB: Mark notification as read\n(id=1, is_read=true)
+activate DB
+DB --> Web: Updated
+deactivate DB
+
+Web -> Web: Navigate to Alice's profile
+Web --> UserB: Show Alice's profile
+deactivate Web
+deactivate UserB
+
+== User A Sends Message ==
+
+UserA -> Web: Send message to Bob
+activate Web
+
+Web -> DB: Create Message
+activate DB
+DB --> Web: Message created
+deactivate DB
+
+Web -> NotifService: Trigger message notification
+activate NotifService
+
+NotifService -> DB: Insert Notification\n(type=message,\nrecipient=Bob,\nsender=Alice,\nlink=/messages/conversation/1/)
+activate DB
+DB --> NotifService: Notification created (id=2)
+deactivate DB
+
+NotifService -> WS: Send real-time notification
+activate WS
+WS -> UserB: Push notification\n"Alice sent you a message"
+activate UserB
+WS -> UserB: Update notification badge\n(count=1)
+deactivate WS
+
+NotifService --> Web: Notification sent
+deactivate NotifService
+
+Web --> UserA: Message delivered
+deactivate Web
+
+== User B Views All Notifications ==
+
+UserB -> Web: Navigate to notifications page
+activate Web
+
+Web -> DB: Get all notifications\n(recipient=Bob,\norder by created_at DESC)
+activate DB
+DB --> Web: Return all notifications
+deactivate DB
+
+Web --> UserB: Display notification list\n- "Alice sent you a message" (unread)\n- "Alice started following you" (read)
+
+UserB -> Web: Click "Mark all as read"
+Web -> DB: Update all notifications\n(is_read=true)
+activate DB
+DB --> Web: All marked as read
+deactivate DB
+
+Web -> Web: Clear notification badge
+Web --> UserB: Badge cleared, all read
+deactivate Web
+deactivate UserB
+
+== Auto-Mark Read on Visit ==
+
+UserB -> Web: Open conversation with Alice
+activate Web
+
+Web -> DB: Get conversation messages
+activate DB
+DB --> Web: Return messages
+deactivate DB
+
+Web -> DB: Mark message notifications as read\n(type=message,\nsender=Alice,\nrecipient=Bob)
+activate DB
+DB --> Web: Notifications marked as read
+deactivate DB
+
+Web --> UserB: Display conversation\n(notification auto-cleared)
+deactivate Web
+
+@enduml

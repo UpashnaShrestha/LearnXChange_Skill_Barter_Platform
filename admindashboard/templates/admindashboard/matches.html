@@ -1,0 +1,187 @@
+{% extends 'admindashboard/base_admin.html' %}
+
+{% block title %}Matches Management{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">Matches Management</h1>
+    <p class="page-subtitle">Monitor and manage all skill match requests</p>
+</div>
+
+<!-- Filter and Search -->
+<div class="table-card mb-4">
+    <form method="get" class="row g-3">
+        <div class="col-md-6">
+            <div class="input-group">
+                <span class="input-group-text"><i class="fas fa-search"></i></span>
+                <input type="text" class="form-control" name="search" placeholder="Search by username..." value="{{ search_query }}">
+            </div>
+        </div>
+        <div class="col-md-4">
+            <select class="form-select" name="status">
+                <option value="">All Status</option>
+                <option value="pending" {% if status_filter == 'pending' %}selected{% endif %}>Pending</option>
+                <option value="accepted" {% if status_filter == 'accepted' %}selected{% endif %}>Accepted</option>
+                <option value="rejected" {% if status_filter == 'rejected' %}selected{% endif %}>Rejected</option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <button type="submit" class="btn btn-gold w-100">
+                <i class="fas fa-filter me-2"></i>Filter
+            </button>
+        </div>
+    </form>
+</div>
+
+<!-- Matches Table -->
+<div class="table-card">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="mb-0"><i class="fas fa-handshake me-2"></i>All Matches ({{ matches|length }})</h5>
+    </div>
+    
+    <div class="table-responsive">
+        <table class="table table-hover" id="matchesTable">
+            <thead>
+                <tr>
+                    <th>Sender</th>
+                    <th>Receiver</th>
+                    <th>Message</th>
+                    <th>Status</th>
+                    <th>Created</th>
+                    <th>Updated</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for match in matches %}
+                <tr id="match-row-{{ match.id }}">
+                    <td>
+                        <div class="d-flex align-items-center">
+                            <div class="user-avatar" style="width: 32px; height: 32px; font-size: 0.875rem; margin-right: 0.5rem;">
+                                {{ match.sender.username|slice:":1"|upper }}
+                            </div>
+                            <strong>{{ match.sender.username }}</strong>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="d-flex align-items-center">
+                            <div class="user-avatar" style="width: 32px; height: 32px; font-size: 0.875rem; margin-right: 0.5rem;">
+                                {{ match.receiver.username|slice:":1"|upper }}
+                            </div>
+                            <strong>{{ match.receiver.username }}</strong>
+                        </div>
+                    </td>
+                    <td>
+                        <small class="text-muted">
+                            {{ match.message|truncatewords:8|default:"No message" }}
+                        </small>
+                    </td>
+                    <td>
+                        {% if match.status == 'pending' %}
+                        <span class="badge bg-warning">Pending</span>
+                        {% elif match.status == 'accepted' %}
+                        <span class="badge bg-success">Accepted</span>
+                        {% else %}
+                        <span class="badge bg-danger">Rejected</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ match.created_at|date:"M d, Y H:i" }}</td>
+                    <td>{{ match.updated_at|date:"M d, Y H:i" }}</td>
+                    <td>
+                        <div class="btn-group btn-group-sm">
+                            {% if match.status == 'pending' %}
+                            <button class="btn btn-outline-success" onclick="updateMatchStatus({{ match.id }}, 'accepted')" title="Accept">
+                                <i class="fas fa-check"></i>
+                            </button>
+                            <button class="btn btn-outline-danger" onclick="updateMatchStatus({{ match.id }}, 'rejected')" title="Reject">
+                                <i class="fas fa-times"></i>
+                            </button>
+                            {% endif %}
+                            <button class="btn btn-outline-danger" onclick="deleteMatch({{ match.id }})" title="Delete">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" class="text-center text-muted py-5">
+                        <i class="fas fa-handshake fa-3x mb-3 d-block"></i>
+                        No matches found
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Initialize DataTable
+    $(document).ready(function() {
+        $('#matchesTable').DataTable({
+            pageLength: 25,
+            order: [[4, 'desc']], // Sort by created date
+            language: {
+                search: "_INPUT_",
+                searchPlaceholder: "Search in table..."
+            }
+        });
+    });
+
+    // Update match status
+    function updateMatchStatus(matchId, newStatus) {
+        const action = newStatus === 'accepted' ? 'accept' : 'reject';
+        if (!confirm(`Are you sure you want to ${action} this match?`)) return;
+        
+        fetch('{% url "admindashboard:update_match_status" %}', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded',
+                'X-CSRFToken': csrftoken
+            },
+            body: 'match_id=' + matchId + '&status=' + newStatus
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.status === 'success') {
+                showToast('Success', data.message, 'success');
+                setTimeout(() => location.reload(), 1500);
+            } else {
+                showToast('Error', data.message, 'error');
+            }
+        })
+        .catch(error => {
+            showToast('Error', 'An error occurred', 'error');
+        });
+    }
+
+    // Delete match
+    function deleteMatch(matchId) {
+        if (!confirm('Are you sure you want to delete this match? This action cannot be undone.')) return;
+        
+        fetch('{% url "admindashboard:delete_match" %}', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded',
+                'X-CSRFToken': csrftoken
+            },
+            body: 'match_id=' + matchId
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.status === 'success') {
+                showToast('Success', data.message, 'success');
+                document.getElementById('match-row-' + matchId).remove();
+            } else {
+                showToast('Error', data.message, 'error');
+            }
+        })
+        .catch(error => {
+            showToast('Error', 'An error occurred', 'error');
+        });
+    }
+</script>
+{% endblock %}

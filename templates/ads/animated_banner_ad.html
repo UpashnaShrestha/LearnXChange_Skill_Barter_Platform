@@ -1,0 +1,283 @@
+{% load static %}
+<!-- Animated Banner Ad -->
+<div class="animated-banner-ad mb-4">
+    <div class="banner-container">
+        <div class="banner-content">
+            <!-- Left side: Image carousel/slideshow -->
+            <div class="banner-images">
+                <div class="image-slider">
+                    <!-- METHOD 1: Using Static Files (Local Images) - RECOMMENDED -->
+                    <!-- Place your images in static/ads/ folder and uncomment these lines: -->
+                    <!-- <img src="{% static 'ads/ad-image-1.jpg' %}" alt="Ad Image 1" class="banner-img active"> -->
+                    <!-- <img src="{% static 'ads/ad-image-2.jpg' %}" alt="Ad Image 2" class="banner-img"> -->
+                    <!-- <img src="{% static 'ads/ad-image-3.jpg' %}" alt="Ad Image 3" class="banner-img"> -->
+                    <!-- <img src="{% static 'ads/ad-image-4.jpg' %}" alt="Ad Image 4" class="banner-img"> -->
+                    
+                    <!-- METHOD 2: Using External URLs (Online Images) -->
+                    <!-- Replace placeholder URLs with your own image URLs -->
+                    <img src="https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=150&h=200&fit=crop" alt="Learning" class="banner-img active">
+                    <img src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=150&h=200&fit=crop" alt="Teaching" class="banner-img">
+                    <img src="https://images.unsplash.com/photo-1524178232363-1fb2b075b655?w=150&h=200&fit=crop" alt="Skills" class="banner-img">
+                    <img src="https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?w=150&h=200&fit=crop" alt="Community" class="banner-img">
+                </div>
+            </div>
+            
+            <!-- Center: Ad text with animation -->
+            <div class="banner-text">
+                <h3 class="banner-title">NCCS College</h3>
+                <p class="banner-subtitle">Admission Open</p>
+            </div>
+            
+            <!-- Right side: CTA Button with pulse animation -->
+            <div class="banner-cta">
+                <a href="https://nccs.edu.np/college" target="_blank" class="cta-button">
+                    <span>EXPLORE</span>
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.animated-banner-ad {
+    width: 100%;
+    overflow: hidden;
+    border-radius: 8px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+}
+
+.banner-container {
+    background: linear-gradient(135deg, #6b3fa0 0%, #7c4dbd 50%, #8b5fd1 100%);
+    padding: 0;
+    position: relative;
+    overflow: hidden;
+}
+
+.banner-content {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 15px 20px;
+    position: relative;
+    z-index: 2;
+}
+
+/* Animated background gradient */
+.banner-container::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 200%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+    animation: shimmer 3s infinite;
+    z-index: 1;
+}
+
+@keyframes shimmer {
+    0% { left: -100%; }
+    100% { left: 100%; }
+}
+
+/* Image Slider Section */
+.banner-images {
+    flex: 0 0 auto;
+    width: 400px;
+    height: 90px;
+    position: relative;
+    overflow: hidden;
+}
+
+.image-slider {
+    display: flex;
+    height: 100%;
+    position: relative;
+}
+
+.banner-img {
+    position: absolute;
+    height: 90px;
+    width: auto;
+    object-fit: cover;
+    border-radius: 4px;
+    opacity: 0;
+    transform: translateX(-20px);
+    transition: opacity 0.5s ease, transform 0.5s ease;
+}
+
+.banner-img:nth-child(1) { left: 0; }
+.banner-img:nth-child(2) { left: 105px; }
+.banner-img:nth-child(3) { left: 210px; }
+.banner-img:nth-child(4) { left: 315px; }
+
+.banner-img.active {
+    opacity: 1;
+    transform: translateX(0);
+    animation: fadeInSlide 0.5s ease forwards;
+}
+
+@keyframes fadeInSlide {
+    from {
+        opacity: 0;
+        transform: translateX(-20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+/* Text Section */
+.banner-text {
+    flex: 1;
+    padding: 0 30px;
+    text-align: left;
+}
+
+.banner-title {
+    color: #ffffff;
+    font-size: 24px;
+    font-weight: 700;
+    margin: 0 0 5px 0;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+    animation: slideInFromLeft 0.8s ease;
+}
+
+.banner-subtitle {
+    color: #e0e0e0;
+    font-size: 16px;
+    margin: 0;
+    font-weight: 400;
+    animation: slideInFromLeft 1s ease;
+}
+
+@keyframes slideInFromLeft {
+    from {
+        opacity: 0;
+        transform: translateX(-30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+/* CTA Button Section */
+.banner-cta {
+    flex: 0 0 auto;
+}
+
+.cta-button {
+    background: linear-gradient(135deg, #ffd700 0%, #ffed4e 100%);
+    color: #1a1a2e;
+    padding: 12px 30px;
+    border-radius: 4px;
+    font-weight: 700;
+    font-size: 16px;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    box-shadow: 0 4px 15px rgba(255, 215, 0, 0.4);
+    transition: all 0.3s ease;
+    animation: pulse 2s infinite;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.cta-button:hover {
+    background: linear-gradient(135deg, #ffed4e 0%, #ffd700 100%);
+    transform: scale(1.05);
+    box-shadow: 0 6px 20px rgba(255, 215, 0, 0.6);
+    color: #1a1a2e;
+}
+
+.cta-button i {
+    font-size: 20px;
+}
+
+@keyframes pulse {
+    0%, 100% {
+        box-shadow: 0 4px 15px rgba(255, 215, 0, 0.4);
+    }
+    50% {
+        box-shadow: 0 4px 25px rgba(255, 215, 0, 0.7);
+    }
+}
+
+/* Responsive Design */
+@media (max-width: 992px) {
+    .banner-content {
+        flex-direction: column;
+        text-align: center;
+        padding: 20px;
+    }
+    
+    .banner-images {
+        width: 100%;
+        margin-bottom: 15px;
+        justify-content: center;
+    }
+    
+    .banner-text {
+        padding: 10px 0;
+        text-align: center;
+    }
+    
+    .banner-cta {
+        margin-top: 15px;
+    }
+}
+
+@media (max-width: 768px) {
+    .banner-images {
+        height: 70px;
+    }
+    
+    .banner-img {
+        height: 70px;
+    }
+    
+    .banner-img:nth-child(3),
+    .banner-img:nth-child(4) {
+        display: none;
+    }
+    
+    .banner-title {
+        font-size: 20px;
+    }
+    
+    .banner-subtitle {
+        font-size: 14px;
+    }
+    
+    .cta-button {
+        padding: 10px 25px;
+        font-size: 14px;
+    }
+}
+</style>
+
+<script>
+// Auto-rotate images in the banner
+document.addEventListener('DOMContentLoaded', function() {
+    const images = document.querySelectorAll('.banner-img');
+    let currentIndex = 0;
+    
+    // Show all images initially with staggered animation
+    images.forEach((img, index) => {
+        setTimeout(() => {
+            img.classList.add('active');
+        }, index * 100);
+    });
+    
+    // Optional: Add rotation effect (uncomment if you want images to cycle)
+    /*
+    setInterval(() => {
+        images[currentIndex].classList.remove('active');
+        currentIndex = (currentIndex + 1) % images.length;
+        images[currentIndex].classList.add('active');
+    }, 3000);
+    */
+});
+</script>

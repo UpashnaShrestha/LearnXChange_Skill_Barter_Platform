@@ -1,0 +1,58 @@
+@startuml Message_State_Diagram
+
+title Skill Barter Platform - Message Status Lifecycle
+
+[*] --> Created
+
+Created --> Sent : Message\nsubmitted
+
+Sent --> Delivered : Stored in\ndatabase
+
+Delivered --> Read : Recipient opens\nconversation
+
+Read --> Edited : Sender edits\ncontent
+Read --> Deleted : Sender deletes\nmessage
+Read --> Active : No action
+
+Edited --> Active : Edit saved\n(is_edited=true)
+
+Deleted --> [*] : Soft deleted\n(is_deleted=true)
+
+Active --> Edited : Edit again
+Active --> Deleted : Delete message
+
+note right of Created
+  Message object
+  being created
+end note
+
+note right of Sent
+  Message sent to
+  server for processing
+end note
+
+note right of Delivered
+  is_read = false
+  Waiting for recipient
+  to open conversation
+end note
+
+note right of Read
+  is_read = true
+  Recipient has viewed
+  the message
+end note
+
+note right of Edited
+  is_edited = true
+  edited_at = timestamp
+  Shows "edited" label
+end note
+
+note right of Deleted
+  is_deleted = true
+  content = "This message
+  was deleted"
+end note
+
+@enduml

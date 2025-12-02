@@ -1,0 +1,202 @@
+@startuml Skill_Barter_Object_Diagram
+
+title Skill Barter Platform - Object Diagram\nScenario: Two Users Matched and Messaging
+
+' User Objects
+object "user1 : User" as user1 {
+  id = 1
+  username = "alice_smith"
+  email = "alice@example.com"
+  first_name = "Alice"
+  last_name = "Smith"
+  date_joined = "2024-01-15"
+}
+
+object "user2 : User" as user2 {
+  id = 2
+  username = "bob_designer"
+  email = "bob@example.com"
+  first_name = "Bob"
+  last_name = "Johnson"
+  date_joined = "2024-01-16"
+}
+
+' UserProfile Objects
+object "profile1 : UserProfile" as profile1 {
+  id = 1
+  user_id = 1
+  bio = "Web developer passionate about coding"
+  location = "Kathmandu, Nepal"
+  latitude = 27.7172
+  longitude = 85.3240
+  profile_picture = "alice.jpg"
+  created_at = "2024-01-15 10:30:00"
+  updated_at = "2024-01-20 14:22:00"
+}
+
+object "profile2 : UserProfile" as profile2 {
+  id = 2
+  user_id = 2
+  bio = "Graphic designer looking to learn web dev"
+  location = "Pokhara, Nepal"
+  latitude = 28.2096
+  longitude = 83.9856
+  profile_picture = "bob.jpg"
+  created_at = "2024-01-16 09:15:00"
+  updated_at = "2024-01-18 11:45:00"
+}
+
+' Skill Objects
+object "skill1 : Skill" as skill1 {
+  id = 1
+  name = "Python"
+  category = "Programming"
+  description = "Python programming language"
+}
+
+object "skill2 : Skill" as skill2 {
+  id = 2
+  name = "Web Development"
+  category = "Programming"
+  description = "Full stack web development"
+}
+
+object "skill3 : Skill" as skill3 {
+  id = 3
+  name = "UI/UX Design"
+  category = "Design"
+  description = "User interface and experience design"
+}
+
+' Match Object
+object "match1 : Match" as match1 {
+  id = 1
+  sender_id = 1
+  receiver_id = 2
+  status = "accepted"
+  message = "Hi! I'd love to exchange skills with you"
+  created_at = "2024-01-20 14:30:00"
+  updated_at = "2024-01-20 15:00:00"
+}
+
+' Follow Objects
+object "follow1 : Follow" as follow1 {
+  id = 1
+  follower_id = 1
+  followed_id = 2
+  created_at = "2024-01-20 15:00:00"
+}
+
+object "follow2 : Follow" as follow2 {
+  id = 2
+  follower_id = 2
+  followed_id = 1
+  created_at = "2024-01-20 15:00:00"
+}
+
+' Conversation Object
+object "conv1 : Conversation" as conv1 {
+  id = 1
+  participant1_id = 1
+  participant2_id = 2
+  created_at = "2024-01-20 15:05:00"
+  updated_at = "2024-01-21 10:30:00"
+}
+
+' Message Objects
+object "msg1 : Message" as msg1 {
+  id = 1
+  conversation_id = 1
+  sender_id = 1
+  content = "Hi Bob! When can we start?"
+  message_type = "text"
+  attachment = null
+  is_read = true
+  is_deleted = false
+  is_edited = false
+  edited_at = null
+  created_at = "2024-01-20 15:10:00"
+}
+
+object "msg2 : Message" as msg2 {
+  id = 2
+  conversation_id = 1
+  sender_id = 2
+  content = "Hi Alice! I'm free this weekend"
+  message_type = "text"
+  attachment = null
+  is_read = true
+  is_deleted = false
+  is_edited = false
+  edited_at = null
+  created_at = "2024-01-21 10:30:00"
+}
+
+' Notification Objects
+object "notif1 : Notification" as notif1 {
+  id = 1
+  recipient_id = 2
+  sender_id = 1
+  notification_type = "message"
+  title = "New Message"
+  message = "alice_smith sent you a message"
+  link = "/messages/conversation/1/"
+  is_read = true
+  created_at = "2024-01-20 15:10:00"
+}
+
+object "notif2 : Notification" as notif2 {
+  id = 2
+  recipient_id = 1
+  sender_id = 2
+  notification_type = "message"
+  title = "New Message"
+  message = "bob_designer sent you a message"
+  link = "/messages/conversation/1/"
+  is_read = true
+  created_at = "2024-01-21 10:30:00"
+}
+
+' Relationships
+user1 -- profile1 : "has profile"
+user2 -- profile2 : "has profile"
+
+profile1 -- skill1 : "wants to learn"
+profile1 -- skill2 : "can teach"
+profile2 -- skill2 : "wants to learn"
+profile2 -- skill3 : "can teach"
+
+match1 -- user1 : "sender"
+match1 -- user2 : "receiver"
+
+follow1 -- user1 : "follower"
+follow1 -- user2 : "followed"
+follow2 -- user2 : "follower"
+follow2 -- user1 : "followed"
+
+conv1 -- user1 : "participant1"
+conv1 -- user2 : "participant2"
+
+msg1 -- conv1 : "belongs to"
+msg2 -- conv1 : "belongs to"
+msg1 -- user1 : "sent by"
+msg2 -- user2 : "sent by"
+
+notif1 -- user2 : "recipient"
+notif1 -- user1 : "sender"
+notif2 -- user1 : "recipient"
+notif2 -- user2 : "sender"
+
+note right of match1
+  When match is accepted,
+  mutual follows are created
+  automatically
+end note
+
+note bottom of conv1
+  Conversation is created
+  when users have an
+  accepted match
+end note
+
+@enduml

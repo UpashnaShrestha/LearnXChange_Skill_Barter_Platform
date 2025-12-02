@@ -1,0 +1,386 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}My Learning Progress - Skill Barter{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <h2><i class="fas fa-chart-line me-2"></i>My Learning Progress</h2>
+            <p class="text-muted">Track your learning and teaching journey across all skills</p>
+        </div>
+        <div class="col-md-4 text-end">
+            <a href="{% url 'create_progress' %}" class="btn btn-gradient">
+                <i class="fas fa-plus-circle me-1"></i>Track New Skill
+            </a>
+        </div>
+    </div>
+
+    <!-- Filter Tabs -->
+    <ul class="nav nav-pills mb-4">
+        <li class="nav-item">
+            <a class="nav-link {% if progress_type == 'all' %}active{% endif %}" href="?type=all">
+                All Progress
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link {% if progress_type == 'learning' %}active{% endif %}" href="?type=learning">
+                <i class="fas fa-graduation-cap me-1"></i>Learning
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link {% if progress_type == 'teaching' %}active{% endif %}" href="?type=teaching">
+                <i class="fas fa-chalkboard-teacher me-1"></i>Teaching
+            </a>
+        </li>
+    </ul>
+
+    <!-- Statistics Cards -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="stat-card stat-card-skills">
+                <div class="stat-icon">
+                    <i class="fas fa-book"></i>
+                </div>
+                <div class="stat-content">
+                    <h3>{{ total_skills }}</h3>
+                    <p>Skills Tracked</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card stat-card-sessions">
+                <div class="stat-icon">
+                    <i class="fas fa-calendar-check"></i>
+                </div>
+                <div class="stat-content">
+                    <h3>{{ total_sessions }}</h3>
+                    <p>Sessions Completed</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card stat-card-hours">
+                <div class="stat-icon">
+                    <i class="fas fa-clock"></i>
+                </div>
+                <div class="stat-content">
+                    <h3>{{ total_hours }}h</h3>
+                    <p>Total Hours</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card stat-card-progress">
+                <div class="stat-icon">
+                    <i class="fas fa-trophy"></i>
+                </div>
+                <div class="stat-content">
+                    <h3>{{ avg_progress }}%</h3>
+                    <p>Avg Progress</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Progress Status Summary -->
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h5 class="mb-3"><i class="fas fa-chart-pie me-2"></i>Progress Distribution</h5>
+                    <div class="row text-center">
+                        <div class="col-md-4">
+                            <div class="progress-status-card status-low">
+                                <h2>{{ low_progress_count }}</h2>
+                                <p>Low Progress (&lt;40%)</p>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="progress-status-card status-medium">
+                                <h2>{{ medium_progress_count }}</h2>
+                                <p>Medium Progress (40-70%)</p>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="progress-status-card status-high">
+                                <h2>{{ high_progress_count }}</h2>
+                                <p>High Progress (&gt;70%)</p>
+                            </div>
+                        </div>
+                    </div>
+                    {% if idle_count > 0 %}
+                    <div class="alert alert-warning mt-3">
+                        <i class="fas fa-exclamation-triangle me-2"></i>
+                        <strong>{{ idle_count }}</strong> skill(s) haven't been practiced in 14+ days. Schedule a session to keep learning!
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Progress List -->
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card shadow-sm">
+                <div class="card-header bg-gradient text-white">
+                    <h5 class="mb-0"><i class="fas fa-list me-2"></i>Your Skills Progress</h5>
+                </div>
+                <div class="card-body">
+                    {% if progress_records %}
+                        {% for progress in progress_records %}
+                        <div class="progress-item mb-4">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <div>
+                                    <h6 class="mb-0">
+                                        {{ progress.skill.name }}
+                                        <span class="badge bg-secondary ms-2">{{ progress.get_progress_type_display }}</span>
+                                        {% if progress.is_idle %}
+                                        <span class="badge bg-danger ms-1">Idle</span>
+                                        {% endif %}
+                                    </h6>
+                                    <small class="text-muted">
+                                        {{ progress.completed_sessions }}/{{ progress.target_sessions }} sessions • 
+                                        {{ progress.total_hours|floatformat:1 }}/{{ progress.target_hours|floatformat:0 }} hours
+                                    </small>
+                                </div>
+                                <div class="text-end">
+                                    <span class="progress-percentage" style="color: {{ progress.progress_color }}; font-weight: bold; font-size: 18px;">
+                                        {{ progress.progress_percentage|floatformat:0 }}%
+                                    </span>
+                                </div>
+                            </div>
+                            
+                            <!-- Progress Bar -->
+                            <div class="progress-bar-container mb-2">
+                                <div class="progress-bar-fill" style="width: {{ progress.progress_percentage }}%; background-color: {{ progress.progress_color }};"></div>
+                            </div>
+                            
+                            <div class="d-flex justify-content-between align-items-center">
+                                <small class="text-muted">
+                                    {% if progress.last_session_date %}
+                                        Last session: {{ progress.last_session_date|date:"M d, Y" }}
+                                        {% if progress.days_since_last_session %}
+                                            ({{ progress.days_since_last_session }} days ago)
+                                        {% endif %}
+                                    {% else %}
+                                        No sessions yet
+                                    {% endif %}
+                                </small>
+                                <a href="{% url 'progress_detail' progress.pk %}" class="btn btn-sm btn-outline-primary">
+                                    <i class="fas fa-eye me-1"></i>View Details
+                                </a>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="text-center py-5">
+                            <i class="fas fa-chart-line fa-4x text-muted mb-3"></i>
+                            <h4>No Progress Yet</h4>
+                            <p class="text-muted">Start tracking your learning journey by completing sessions!</p>
+                            <a href="{% url 'session_create' %}" class="btn btn-gradient mt-3">
+                                <i class="fas fa-calendar-plus me-1"></i>Schedule a Session
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar: Recent Milestones -->
+        <div class="col-lg-4">
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-gradient text-white">
+                    <h6 class="mb-0"><i class="fas fa-trophy me-2"></i>Recent Achievements</h6>
+                </div>
+                <div class="card-body">
+                    {% if recent_milestones %}
+                        {% for milestone in recent_milestones %}
+                        <div class="milestone-card mb-3">
+                            <div class="milestone-icon">🎉</div>
+                            <div class="milestone-content">
+                                <strong>{{ milestone.get_milestone_type_display }}</strong>
+                                <p class="mb-0 small text-muted">{{ milestone.progress.skill.name }}</p>
+                                <small class="text-muted">{{ milestone.achieved_at|date:"M d, Y" }}</small>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <p class="text-muted text-center">No achievements yet. Keep learning!</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="card shadow-sm">
+                <div class="card-header bg-light">
+                    <h6 class="mb-0"><i class="fas fa-bolt me-2"></i>Quick Actions</h6>
+                </div>
+                <div class="card-body">
+                    <a href="{% url 'session_create' %}" class="btn btn-sm btn-outline-primary w-100 mb-2">
+                        <i class="fas fa-calendar-plus me-1"></i>Schedule Session
+                    </a>
+                    <a href="{% url 'session_calendar' %}" class="btn btn-sm btn-outline-secondary w-100 mb-2">
+                        <i class="fas fa-calendar me-1"></i>View Calendar
+                    </a>
+                    <a href="{% url 'create_progress' %}" class="btn btn-sm btn-outline-success w-100">
+                        <i class="fas fa-plus me-1"></i>Track New Skill
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.bg-gradient {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+
+.btn-gradient {
+    background: linear-gradient(135deg, #f97316 0%, #f59e0b 100%);
+    border: none;
+    color: white;
+    font-weight: 600;
+}
+
+.btn-gradient:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(249, 115, 22, 0.4);
+    color: white;
+}
+
+.stat-card {
+    background: white;
+    border-radius: 12px;
+    padding: 20px;
+    display: flex;
+    align-items: center;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    transition: all 0.3s;
+}
+
+.stat-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+}
+
+.stat-icon {
+    width: 60px;
+    height: 60px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    color: white;
+    margin-right: 15px;
+}
+
+.stat-card-skills .stat-icon {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+
+.stat-card-sessions .stat-icon {
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+}
+
+.stat-card-hours .stat-icon {
+    background: linear-gradient(135deg, #f59e0b 0%, #f97316 100%);
+}
+
+.stat-card-progress .stat-icon {
+    background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+}
+
+.stat-content h3 {
+    font-size: 32px;
+    font-weight: bold;
+    margin: 0;
+    color: #1f2937;
+}
+
+.stat-content p {
+    margin: 0;
+    color: #6b7280;
+    font-size: 14px;
+}
+
+.progress-status-card {
+    padding: 20px;
+    border-radius: 12px;
+    background: #f9fafb;
+    border: 2px solid #e5e7eb;
+}
+
+.progress-status-card h2 {
+    font-size: 36px;
+    font-weight: bold;
+    margin-bottom: 5px;
+}
+
+.status-low {
+    border-color: #ef4444;
+    color: #ef4444;
+}
+
+.status-medium {
+    border-color: #f59e0b;
+    color: #f59e0b;
+}
+
+.status-high {
+    border-color: #10b981;
+    color: #10b981;
+}
+
+.progress-item {
+    padding: 20px;
+    background: #f9fafb;
+    border-radius: 12px;
+    border-left: 4px solid #667eea;
+    transition: all 0.3s;
+}
+
+.progress-item:hover {
+    background: #f3f4f6;
+    transform: translateX(5px);
+}
+
+.progress-bar-container {
+    width: 100%;
+    height: 24px;
+    background: #e5e7eb;
+    border-radius: 12px;
+    overflow: hidden;
+    position: relative;
+}
+
+.progress-bar-fill {
+    height: 100%;
+    border-radius: 12px;
+    transition: width 0.5s ease;
+}
+
+.milestone-card {
+    display: flex;
+    align-items: center;
+    padding: 12px;
+    background: #f9fafb;
+    border-radius: 8px;
+    border-left: 3px solid #f59e0b;
+}
+
+.milestone-icon {
+    font-size: 24px;
+    margin-right: 12px;
+}
+
+.milestone-content {
+    flex: 1;
+}
+</style>
+{% endblock %}

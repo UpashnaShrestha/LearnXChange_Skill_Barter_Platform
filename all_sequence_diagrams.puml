@@ -1,0 +1,173 @@
+@startuml All_Sequence_Diagrams
+
+title Skill Barter Platform - Complete Sequence Diagrams
+
+'==============================================================================
+' 1. USER REGISTRATION AND LOGIN
+'==============================================================================
+
+actor User
+participant Web
+participant Auth
+participant DB
+
+== User Registration ==
+
+User -> Web: Submit registration
+Web -> Auth: Validate credentials
+Auth -> DB: Create User & UserProfile
+DB --> Auth: User created
+Auth --> Web: Success + JWT token
+Web --> User: Redirect to dashboard
+
+'==============================================================================
+' 2. SKILL MATCHING PROCESS
+'==============================================================================
+
+actor UserA as "User A"
+participant Explore
+participant Matching
+actor UserB as "User B"
+participant Notif
+
+== Explore and Match ==
+
+UserA -> Explore: View potential matches
+Explore -> Matching: Get matching users
+Matching -> DB: Query complementary skills
+DB --> Matching: Return matches
+Matching --> Explore: Display User B
+UserA -> Explore: Send match request
+Explore -> DB: Create Match (pending)
+Explore -> Notif: Notify User B
+Notif -> UserB: "User A sent match request"
+
+== Accept Match ==
+
+UserB -> Explore: Accept match
+Explore -> DB: Update Match (accepted)
+Explore -> DB: Create mutual Follows
+DB --> Explore: Match & Follows created
+Explore -> Notif: Notify User A
+Notif -> UserA: "User B accepted"
+
+'==============================================================================
+' 3. MESSAGING SYSTEM
+'==============================================================================
+
+participant MsgView
+participant ConvService
+
+== Send Message ==
+
+UserA -> MsgView: Open chat with User B
+MsgView -> ConvService: Get/Create Conversation
+ConvService -> DB: Verify accepted match
+DB --> ConvService: Match verified
+ConvService -> DB: Create/Get Conversation
+DB --> ConvService: Conversation ready
+UserA -> MsgView: Send message
+MsgView -> DB: Create Message
+MsgView -> Notif: Notify User B
+Notif -> UserB: "New message from User A"
+MsgView --> UserA: Message delivered ✓
+
+== Read Message ==
+
+UserB -> MsgView: Open conversation
+MsgView -> DB: Load messages
+MsgView -> DB: Mark as read
+DB --> MsgView: Updated
+MsgView --> UserB: Show conversation
+MsgView -> UserA: Send read receipt ✓✓
+
+'==============================================================================
+' 4. MESSAGE EDIT/DELETE
+'==============================================================================
+
+participant MsgService
+
+== Edit Message ==
+
+UserA -> MsgView: Edit message
+MsgView -> MsgService: Update request
+MsgService -> DB: Check ownership
+MsgService -> DB: Update (is_edited=true)
+DB --> MsgService: Updated
+MsgService --> MsgView: Success
+MsgView --> UserA: Show "edited" label
+
+== Delete Message ==
+
+UserA -> MsgView: Delete message
+MsgView -> MsgService: Delete request
+MsgService -> DB: Soft delete (is_deleted=true)
+DB --> MsgService: Deleted
+MsgService --> MsgView: Success
+MsgView --> UserA: Show "Message deleted"
+
+'==============================================================================
+' 5. SKILL REQUEST AND ADMIN APPROVAL
+'==============================================================================
+
+participant SkillReq
+actor Admin
+participant AdminDash
+
+== User Requests Skill ==
+
+User -> Web: Submit skill request
+Web -> SkillReq: Create request
+SkillReq -> DB: Insert SkillRequest (pending)
+DB --> SkillReq: Request created
+SkillReq -> Notif: Notify admin
+Notif -> Admin: "New skill request"
+SkillReq --> User: "Request submitted"
+
+== Admin Reviews ==
+
+Admin -> AdminDash: View pending requests
+AdminDash -> DB: Get pending requests
+DB --> AdminDash: Return requests
+Admin -> AdminDash: Approve request
+AdminDash -> DB: Update (status=approved)
+AdminDash -> DB: Create new Skill
+DB --> AdminDash: Skill created
+AdminDash -> Notif: Notify user
+Notif -> User: "Request approved!"
+
+'==============================================================================
+' 6. NOTIFICATION SYSTEM
+'==============================================================================
+
+participant WS as "WebSocket"
+
+== Follow Notification ==
+
+UserA -> Web: Follow User B
+Web -> DB: Create Follow
+Web -> Notif: Trigger notification
+Notif -> DB: Create Notification
+Notif -> WS: Push real-time
+WS -> UserB: "User A followed you"
+
+== View Notifications ==
+
+UserB -> Web: Click notification bell
+Web -> DB: Get unread notifications
+DB --> Web: Return list
+Web --> UserB: Display notifications
+UserB -> Web: Click notification
+Web -> DB: Mark as read
+Web --> UserB: Navigate to content
+
+== Auto-Mark Read ==
+
+UserB -> Web: Open conversation
+Web -> DB: Mark related notifications as read
+DB --> Web: Updated
+Web --> UserB: Notifications cleared
+
+'==============================================================================
+
+@enduml

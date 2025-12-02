@@ -1,0 +1,108 @@
+@startuml Message_Edit_Delete_Sequence
+
+title Skill Barter Platform - Message Edit and Delete Operations
+
+actor "User A\n(Alice)" as UserA
+participant "Message View" as MsgView
+participant "Message\nService" as MsgService
+participant "Database" as DB
+actor "User B\n(Bob)" as UserB
+
+UserA -> MsgView: Open conversation with Bob
+activate MsgView
+
+MsgView -> DB: Load messages
+activate DB
+DB --> MsgView: Return messages
+deactivate DB
+
+MsgView --> UserA: Display conversation
+deactivate MsgView
+
+== Edit Message ==
+
+UserA -> MsgView: Hover over own message
+activate MsgView
+MsgView --> UserA: Show edit/delete options
+deactivate MsgView
+
+UserA -> MsgView: Click "Edit" on message #1
+activate MsgView
+
+MsgView --> UserA: Show edit input field
+
+UserA -> MsgView: Update content and save\n"Hi Bob! When can we start?\n(Updated: this weekend?)"
+MsgView -> MsgService: Edit message request
+activate MsgService
+
+MsgService -> DB: Check message ownership
+activate DB
+DB --> MsgService: Verified (sender=Alice)
+deactivate DB
+
+MsgService -> DB: Update Message\n(content=new_content,\nis_edited=true,\nedited_at=now())
+activate DB
+DB --> MsgService: Message updated
+deactivate DB
+
+MsgService --> MsgView: Edit successful
+deactivate MsgService
+
+MsgView --> UserA: Show updated message\nwith "edited" indicator
+deactivate MsgView
+
+note right of UserB
+  User B will see the
+  edited message with
+  "edited" label when
+  they refresh
+end note
+
+== Delete Message ==
+
+UserA -> MsgView: Click "Delete" on message #2
+activate MsgView
+
+MsgView --> UserA: Show confirmation dialog\n"Delete this message?"
+
+UserA -> MsgView: Confirm deletion
+MsgView -> MsgService: Delete message request
+activate MsgService
+
+MsgService -> DB: Check message ownership
+activate DB
+DB --> MsgService: Verified (sender=Alice)
+deactivate DB
+
+MsgService -> DB: Soft delete Message\n(is_deleted=true,\ncontent="This message was deleted")
+activate DB
+DB --> MsgService: Message deleted
+deactivate DB
+
+MsgService --> MsgView: Delete successful
+deactivate MsgService
+
+MsgView --> UserA: Show "This message was deleted"
+deactivate MsgView
+
+== User B Views Conversation ==
+
+UserB -> MsgView: Open conversation
+activate MsgView
+
+MsgView -> DB: Load messages
+activate DB
+DB --> MsgView: Return messages\n(including edited/deleted)
+deactivate DB
+
+MsgView --> UserB: Display conversation\n- Message #1 with "edited" label\n- Message #2 as "This message was deleted"
+deactivate MsgView
+
+note right of UserB
+  Deleted messages show
+  placeholder text but
+  maintain conversation
+  flow and timestamps
+end note
+
+@enduml

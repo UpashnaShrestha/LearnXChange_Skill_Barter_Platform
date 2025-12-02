@@ -1,0 +1,382 @@
+{% extends 'base.html' %}
+
+{% block title %}Messages - Skill Barter{% endblock %}
+
+{% block content %}
+{% if potential_chats %}
+<div class="container-fluid p-0">
+    <div class="row g-0">
+        <!-- Left Sidebar: Friends List -->
+        <div class="col-md-3 border-end modern-sidebar" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh; box-shadow: 2px 0 10px rgba(0,0,0,0.1);">
+            <div class="p-3 text-white">
+                <div class="sidebar-header mb-4">
+                    <h5 class="mb-2 fw-bold"><i class="fas fa-comments me-2"></i>Messages</h5>
+                    <p class="small mb-0 opacity-75"><i class="fas fa-users me-1"></i>{{ potential_chats|length }} friend(s) online</p>
+                </div>
+                
+                <div class="friends-list">
+                    {% for chat_data in potential_chats %}
+                        <a href="{% url 'start_conversation' chat_data.user.id %}" 
+                           class="friend-item mb-2 rounded-3 p-3 d-block text-decoration-none transition-all">
+                            <div class="d-flex align-items-center">
+                                <div class="position-relative me-3">
+                                    {% if chat_data.user.userprofile.profile_picture %}
+                                        <img src="{{ chat_data.user.userprofile.profile_picture.url }}" 
+                                             class="rounded-circle friend-avatar" 
+                                             width="50" height="50" 
+                                             style="object-fit: cover; border: 3px solid rgba(255,255,255,0.3);">
+                                    {% else %}
+                                        <div class="rounded-circle bg-white text-primary d-flex align-items-center justify-content-center" 
+                                             style="width: 50px; height: 50px; border: 3px solid rgba(255,255,255,0.3);">
+                                            <i class="fas fa-user"></i>
+                                        </div>
+                                    {% endif %}
+                                    <span class="online-indicator"></span>
+                                </div>
+                                <div class="flex-grow-1">
+                                    <div class="fw-bold text-white mb-1">{{ chat_data.user.get_full_name|default:chat_data.user.username }}</div>
+                                    <small class="text-white-50 d-block text-truncate" style="max-width: 150px;">
+                                        {% if chat_data.last_message %}
+                                            <i class="fas fa-comment-dots me-1"></i>{{ chat_data.last_message.content|truncatewords:4 }}
+                                        {% else %}
+                                            <i class="fas fa-paper-plane me-1"></i>Start chatting
+                                        {% endif %}
+                                    </small>
+                                </div>
+                                {% if chat_data.unread_count %}
+                                <span class="badge bg-danger rounded-pill">{{ chat_data.unread_count }}</span>
+                                {% endif %}
+                            </div>
+                        </a>
+                    {% endfor %}
+                </div>
+                
+                <!-- Ad in sidebar -->
+                <div class="mt-3">
+                    {% include 'ads/sidebar_ad.html' %}
+                </div>
+            </div>
+        </div>
+        
+        <!-- Right Side: Chat Area -->
+        <div class="col-md-9">
+            <div class="d-flex flex-column" style="height: 100vh; background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 20%, #f5f7fa 100%);">
+                <div class="p-4 border-bottom bg-white shadow-sm">
+                    <div class="d-flex align-items-center">
+                        <div class="chat-icon me-3">
+                            <i class="fas fa-comments fa-2x text-primary"></i>
+                        </div>
+                        <div>
+                            <h4 class="mb-0 fw-bold">Chat</h4>
+                            <small class="text-muted"><i class="fas fa-arrow-left me-1"></i>Pick a friend from the left</small>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="flex-grow-1 d-flex align-items-center justify-content-center">
+                    <div class="text-center empty-chat-state">
+                        <div class="empty-chat-icon mb-4">
+                            <i class="fas fa-comments fa-5x text-primary opacity-25"></i>
+                            <div class="chat-bubbles">
+                                <span class="bubble bubble-1"></span>
+                                <span class="bubble bubble-2"></span>
+                                <span class="bubble bubble-3"></span>
+                            </div>
+                        </div>
+                        <h5 class="fw-bold mb-2">No Conversation Selected</h5>
+                        <p class="text-muted">Choose a friend from the sidebar to start chatting</p>
+                        <div class="mt-4">
+                            <a href="{% url 'explore' %}" class="btn btn-primary btn-lg rounded-pill px-4">
+                                <i class="fas fa-user-plus me-2"></i>Find New Friends
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% else %}
+<!-- No Friends State -->
+<div class="container-fluid p-0">
+    <div class="row g-0">
+        <!-- Left Sidebar: Empty Friends List -->
+        <div class="col-md-3 border-end modern-sidebar" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh; box-shadow: 2px 0 10px rgba(0,0,0,0.1);">
+            <div class="p-3 text-white">
+                <div class="sidebar-header mb-4">
+                    <h5 class="mb-2 fw-bold"><i class="fas fa-comments me-2"></i>Messages</h5>
+                    <p class="small mb-0 opacity-75"><i class="fas fa-users me-1"></i>0 friends online</p>
+                </div>
+                
+                <div class="text-center py-5 empty-friends-state">
+                    <div class="empty-icon-wrapper mb-4">
+                        <i class="fas fa-user-friends fa-4x opacity-50"></i>
+                    </div>
+                    <h6 class="mb-2 fw-bold">No Friends Yet</h6>
+                    <p class="small opacity-75 mb-4">Connect with people to start chatting</p>
+                    <a href="{% url 'my_matches' %}" class="btn btn-light btn-sm rounded-pill px-4">
+                        <i class="fas fa-handshake me-2"></i>Find Matches
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Right Side: Empty Chat Area -->
+        <div class="col-md-9">
+            <div class="d-flex flex-column" style="height: 100vh;">
+                <div class="p-4 border-bottom bg-light">
+                    <h4 class="mb-0">Chat</h4>
+                    <small class="text-muted">Pick a match from the left</small>
+                </div>
+                
+                <div class="flex-grow-1 d-flex align-items-center justify-content-center">
+                    <div class="text-center text-muted">
+                        <i class="fas fa-comments fa-4x mb-3 opacity-25"></i>
+                        <h5>No messages yet.</h5>
+                        <p>Connect with users from Matches to start chatting</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<style>
+/* Modern Sidebar Styling */
+.modern-sidebar {
+    position: relative;
+    overflow-y: auto;
+}
+
+.modern-sidebar::-webkit-scrollbar {
+    width: 6px;
+}
+
+.modern-sidebar::-webkit-scrollbar-track {
+    background: rgba(255, 255, 255, 0.1);
+}
+
+.modern-sidebar::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.3);
+    border-radius: 10px;
+}
+
+.sidebar-header {
+    animation: slideDown 0.5s ease;
+}
+
+@keyframes slideDown {
+    from {
+        opacity: 0;
+        transform: translateY(-20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Friend Item Styling */
+.friend-item {
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    transition: all 0.3s ease;
+    animation: fadeInUp 0.5s ease backwards;
+}
+
+.friend-item:nth-child(1) { animation-delay: 0.1s; }
+.friend-item:nth-child(2) { animation-delay: 0.2s; }
+.friend-item:nth-child(3) { animation-delay: 0.3s; }
+.friend-item:nth-child(4) { animation-delay: 0.4s; }
+.friend-item:nth-child(5) { animation-delay: 0.5s; }
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.friend-item:hover {
+    background: rgba(255, 255, 255, 0.2);
+    transform: translateX(5px);
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+}
+
+.friend-avatar {
+    transition: transform 0.3s ease;
+}
+
+.friend-item:hover .friend-avatar {
+    transform: scale(1.1);
+}
+
+/* Online Indicator */
+.online-indicator {
+    position: absolute;
+    bottom: 2px;
+    right: 2px;
+    width: 14px;
+    height: 14px;
+    background: #10b981;
+    border: 3px solid white;
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+    0%, 100% {
+        box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
+    }
+    50% {
+        box-shadow: 0 0 0 6px rgba(16, 185, 129, 0);
+    }
+}
+
+/* Empty Chat State */
+.empty-chat-state {
+    animation: fadeIn 1s ease;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+.empty-chat-icon {
+    position: relative;
+    display: inline-block;
+}
+
+.chat-bubbles {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+}
+
+.bubble {
+    position: absolute;
+    width: 20px;
+    height: 20px;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    border-radius: 50%;
+    opacity: 0.6;
+    animation: float 3s infinite ease-in-out;
+}
+
+.bubble-1 {
+    top: 20%;
+    left: 10%;
+    animation-delay: 0s;
+}
+
+.bubble-2 {
+    top: 60%;
+    right: 15%;
+    animation-delay: 1s;
+}
+
+.bubble-3 {
+    bottom: 20%;
+    left: 50%;
+    animation-delay: 2s;
+}
+
+@keyframes float {
+    0%, 100% {
+        transform: translateY(0) scale(1);
+        opacity: 0.6;
+    }
+    50% {
+        transform: translateY(-20px) scale(1.1);
+        opacity: 0.8;
+    }
+}
+
+/* Empty Friends State */
+.empty-friends-state {
+    animation: fadeIn 0.8s ease;
+}
+
+.empty-icon-wrapper {
+    animation: bounce 2s infinite;
+}
+
+@keyframes bounce {
+    0%, 100% {
+        transform: translateY(0);
+    }
+    50% {
+        transform: translateY(-10px);
+    }
+}
+
+/* Chat Icon Animation */
+.chat-icon {
+    animation: rotate 20s linear infinite;
+}
+
+@keyframes rotate {
+    from {
+        transform: rotate(0deg);
+    }
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .modern-sidebar {
+        min-height: auto !important;
+    }
+    
+    .friend-item {
+        padding: 0.75rem !important;
+    }
+    
+    .friend-avatar {
+        width: 40px !important;
+        height: 40px !important;
+    }
+}
+
+/* Smooth Transitions */
+.transition-all {
+    transition: all 0.3s ease;
+}
+
+/* Badge Animation */
+.badge {
+    animation: scaleIn 0.3s ease;
+}
+
+@keyframes scaleIn {
+    from {
+        transform: scale(0);
+    }
+    to {
+        transform: scale(1);
+    }
+}
+
+/* Button Hover Effects */
+.btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+}
+
+.btn-light:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+}
+</style>
+{% endblock %}

@@ -1,0 +1,61 @@
+@startuml Notification_State_Diagram
+
+title Skill Barter Platform - Notification Lifecycle
+
+[*] --> Created
+
+Created --> Unread : Notification\ngenerated
+
+Unread --> Displayed : User opens\nnotification panel
+
+Displayed --> Read : User clicks\nnotification
+Displayed --> AutoRead : User visits\nrelated content
+
+Unread --> AutoRead : Auto-mark on\ncontext visit
+
+Read --> Archived : After 30 days
+
+AutoRead --> Archived : After 30 days
+
+Archived --> [*] : Cleanup process
+
+note right of Created
+  Triggered by:
+  - New follower
+  - New message
+  - Match request
+  - System event
+end note
+
+note right of Unread
+  is_read = false
+  Shows in badge count
+  Highlighted in list
+end note
+
+note right of Displayed
+  User sees notification
+  in dropdown/list
+  Still marked unread
+end note
+
+note right of Read
+  is_read = true
+  User clicked and
+  navigated to link
+end note
+
+note right of AutoRead
+  is_read = true
+  Auto-marked when user
+  visits related content
+  (e.g., opens conversation)
+end note
+
+note right of Archived
+  Old notifications
+  removed from active
+  list but kept in DB
+end note
+
+@enduml

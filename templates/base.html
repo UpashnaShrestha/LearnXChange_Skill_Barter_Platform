@@ -72,6 +72,21 @@
                                 </a></li>
                             </ul>
                         </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'resource_feed' %}">
+                                <i class="fas fa-book-reader me-1"></i>SkillFeed
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'session_calendar' %}">
+                                <i class="fas fa-calendar-alt me-1"></i>Sessions
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'progress_dashboard' %}">
+                                <i class="fas fa-chart-line me-1"></i>Progress
+                            </a>
+                        </li>
                         <li class="nav-item dropdown">
                             <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
                                 <i class="fas fa-users me-1"></i>Users
@@ -103,8 +118,16 @@
                             </ul>
                         </li>
                         <li class="nav-item">
+                            <a class="nav-link position-relative" href="{% url 'my_matches' %}">
+                                <i class="fas fa-handshake me-1"></i>My Matches
+                                <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" id="match-badge" style="display: none;">
+                                    0
+                                </span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
                             <a class="nav-link" href="{% url 'explore' %}">
-                                <i class="fas fa-heart me-1"></i>Matches
+                                <i class="fas fa-compass me-1"></i>Explore
                             </a>
                         </li>
                         <li class="nav-item">
@@ -120,15 +143,15 @@
                 
                 <ul class="navbar-nav">
                     {% if user.is_authenticated %}
-                        <!-- Notifications -->
+                        <!-- Notifications (includes match requests) -->
                         <li class="nav-item dropdown">
-                            <a class="nav-link position-relative" href="#" role="button" data-bs-toggle="dropdown">
+                            <a class="nav-link position-relative" href="#" role="button" id="notificationDropdown" data-bs-toggle="dropdown" aria-expanded="false">
                                 <i class="fas fa-bell"></i>
-                                <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-warning" id="notification-count" style="display: none;">
+                                <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" id="notification-count" style="display: none;">
                                     0
                                 </span>
                             </a>
-                            <ul class="dropdown-menu dropdown-menu-end notification-dropdown" style="width: 300px;">
+                            <ul class="dropdown-menu dropdown-menu-end notification-dropdown" style="width: 350px;">
                                 <li><h6 class="dropdown-header d-flex justify-content-between align-items-center">
                                     <span>Notifications</span>
                                     <button class="btn btn-sm btn-outline-primary" onclick="markAllAsRead()">
@@ -163,19 +186,15 @@
                                 <li><a class="dropdown-item" href="{% url 'my_matches' %}">
                                     <i class="fas fa-heart me-2"></i>My Matches
                                 </a></li>
-                                <li><a class="dropdown-item" href="{% url 'following' %}">
-                                    <i class="fas fa-user-friends me-2"></i>Following
-                                </a></li>
-                                <li><a class="dropdown-item" href="{% url 'bookmarks' %}">
-                                    <i class="fas fa-bookmark me-2"></i>Bookmarks
-                                </a></li>
                                 <li><hr class="dropdown-divider"></li>
-                                <li><a class="dropdown-item" href="{% url 'settings' %}">
-                                    <i class="fas fa-cog me-2"></i>Settings
-                                </a></li>
-                                <li><a class="dropdown-item" href="{% url 'logout' %}">
-                                    <i class="fas fa-sign-out-alt me-2"></i>Logout
-                                </a></li>
+                                <li>
+                                    <form method="post" action="{% url 'logout' %}" style="display: inline;">
+                                        {% csrf_token %}
+                                        <button type="submit" class="dropdown-item" style="border: none; background: none; cursor: pointer; width: 100%; text-align: left;">
+                                            <i class="fas fa-sign-out-alt me-2"></i>Logout
+                                        </button>
+                                    </form>
+                                </li>
                             </ul>
                         </li>
                     {% else %}
@@ -196,27 +215,504 @@
     </nav>
 
     <main class="container mt-4">
-        {% if messages %}
-            {% for message in messages %}
-                <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
-                    {{ message }}
-                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-                </div>
-            {% endfor %}
-        {% endif %}
-
         {% block content %}
         {% endblock %}
     </main>
 
     <footer class="bg-light mt-5 py-4">
-        <div class="container text-center">
-            <p class="text-muted mb-0">&copy; 2024 Skill Barter. Connect, Learn, Teach.</p>
+        <div class="container">
+            <div class="row">
+                <div class="col-md-6 text-center text-md-start">
+                    <p class="text-muted mb-0">&copy; 2024 Skill Barter. Connect, Learn, Teach.</p>
+                </div>
+                <div class="col-md-6 text-center text-md-end">
+                    <a href="{% url 'privacy_policy' %}" class="text-muted me-3">Privacy Policy</a>
+                    <a href="{% url 'terms_of_service' %}" class="text-muted">Terms of Service</a>
+                </div>
+            </div>
         </div>
     </footer>
+    
+    <!-- Cookie Consent Banner -->
+    <div id="cookie-consent" class="position-fixed bottom-0 start-0 end-0 bg-dark text-white p-3" style="display: none; z-index: 9999;">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <p class="mb-2 mb-md-0">
+                        <i class="fas fa-cookie-bite me-2"></i>
+                        We use cookies to improve your experience and serve relevant ads. By continuing to use our site, you accept our 
+                        <a href="{% url 'privacy_policy' %}" class="text-white">Privacy Policy</a> and 
+                        <a href="{% url 'terms_of_service' %}" class="text-white">Terms of Service</a>.
+                    </p>
+                </div>
+                <div class="col-md-4 text-md-end">
+                    <button class="btn btn-light btn-sm me-2" onclick="acceptCookies()">Accept</button>
+                    <button class="btn btn-outline-light btn-sm" onclick="declineCookies()">Decline</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+    // Cookie Consent
+    function checkCookieConsent() {
+        const consent = localStorage.getItem('cookieConsent');
+        if (!consent) {
+            document.getElementById('cookie-consent').style.display = 'block';
+        }
+    }
+    
+    function acceptCookies() {
+        localStorage.setItem('cookieConsent', 'accepted');
+        document.getElementById('cookie-consent').style.display = 'none';
+    }
+    
+    function declineCookies() {
+        localStorage.setItem('cookieConsent', 'declined');
+        document.getElementById('cookie-consent').style.display = 'none';
+    }
+    
+    // Check on page load
+    document.addEventListener('DOMContentLoaded', function() {
+        checkCookieConsent();
+    });
+    </script>
+
+    <!-- Toast Container for Notifications -->
+    <div class="toast-container position-fixed top-0 end-0 p-3" style="z-index: 9999;">
+        <div id="notification-toast" class="toast" role="alert" aria-live="assertive" aria-atomic="true">
+            <div class="toast-header">
+                <i class="fas fa-bell text-primary me-2"></i>
+                <strong class="me-auto" id="toast-title">New Notification</strong>
+                <small id="toast-time">Just now</small>
+                <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Close"></button>
+            </div>
+            <div class="toast-body" id="toast-body">
+                <!-- Notification content will be inserted here -->
+            </div>
+        </div>
+    </div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-    {% block scripts %}{% endblock %}
+    
+    <script>
+    // Get CSRF token for AJAX requests
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+    const csrftoken = getCookie('csrftoken');
+
+    // Notification polling and toast display
+    document.addEventListener('DOMContentLoaded', function() {
+        {% if user.is_authenticated %}
+        let lastNotificationCheck = new Date().getTime();
+        
+        function checkNewNotifications() {
+            fetch('/api/notifications/unread/')
+                .then(function(response) { return response.json(); })
+                .then(function(data) {
+                    const notificationCount = document.getElementById('notification-count');
+                    if (notificationCount) {
+                        if (data.unread_count > 0) {
+                            notificationCount.textContent = data.unread_count;
+                            notificationCount.style.display = 'inline-block';
+                        } else {
+                            notificationCount.style.display = 'none';
+                        }
+                    }
+                    
+                    // Update message badge count
+                    let messageCount = 0;
+                    
+                    if (data.notifications) {
+                        messageCount = data.notifications.filter(function(n) {
+                            return n.notification_type === 'message' && !n.is_read;
+                        }).length;
+                    }
+                    
+                    const messageBadge = document.getElementById('message-count');
+                    if (messageBadge) {
+                        if (messageCount > 0) {
+                            messageBadge.textContent = messageCount;
+                            messageBadge.style.display = 'inline-block';
+                        } else {
+                            messageBadge.style.display = 'none';
+                        }
+                    }
+                    
+                    updateNotificationList(data.notifications);
+                })
+                .catch(function(error) { console.error('Error fetching notifications:', error); });
+        }
+        
+        // Load notifications when dropdown is opened
+        document.getElementById('notificationDropdown').addEventListener('click', function() {
+            checkNewNotifications();
+        });
+        
+        function showNotificationToast(notification) {
+            const toastElement = document.getElementById('notification-toast');
+            const toastTitle = document.getElementById('toast-title');
+            const toastBody = document.getElementById('toast-body');
+            const toastTime = document.getElementById('toast-time');
+            
+            if (!toastElement || !toastTitle || !toastBody || !toastTime) return;
+            
+            // Set notification icon based on type
+            let icon = 'fa-bell';
+            let iconColor = 'text-primary';
+            if (notification.notification_type === 'follow') {
+                icon = 'fa-user-plus';
+                iconColor = 'text-primary';
+            } else if (notification.notification_type === 'message') {
+                icon = 'fa-envelope';
+                iconColor = 'text-info';
+            } else if (notification.notification_type === 'match') {
+                icon = 'fa-handshake';
+                iconColor = 'text-success';
+            }
+            
+            // Update toast content
+            toastTitle.innerHTML = '<i class="fas ' + icon + ' ' + iconColor + ' me-2"></i>' + (notification.title || 'New Notification');
+            toastBody.textContent = notification.message || '';
+            toastTime.textContent = 'Just now';
+            
+            // Show toast
+            const toast = new bootstrap.Toast(toastElement, {
+                autohide: true,
+                delay: 5000
+            });
+            toast.show();
+            
+            // Play notification sound (optional)
+            playNotificationSound();
+        }
+        
+        function playNotificationSound() {
+            // Check if AudioContext is supported
+            const AudioContext = window.AudioContext || window.webkitAudioContext;
+            if (!AudioContext) return;
+            
+            try {
+                const audioContext = new AudioContext();
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+                
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+                
+                oscillator.frequency.value = 800;
+                oscillator.type = 'sine';
+                
+                gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.5);
+                
+                oscillator.start(audioContext.currentTime);
+                oscillator.stop(audioContext.currentTime + 0.5);
+            } catch (e) {
+                console.error('Error playing notification sound:', e);
+            }
+        }
+        
+        function formatTime(dateString) {
+            if (!dateString) return '';
+            const date = new Date(dateString);
+            const now = new Date();
+            const diffMs = now - date;
+            const diffMins = Math.floor(diffMs / 60000);
+            const diffHours = Math.floor(diffMs / 3600000);
+            const diffDays = Math.floor(diffMs / 86400000);
+            
+            if (diffMins < 1) return 'Just now';
+            if (diffMins < 60) return diffMins + ' min' + (diffMins > 1 ? 's' : '') + ' ago';
+            if (diffHours < 24) return diffHours + ' hour' + (diffHours > 1 ? 's' : '') + ' ago';
+            if (diffDays < 7) return diffDays + ' day' + (diffDays > 1 ? 's' : '') + ' ago';
+            return date.toLocaleDateString();
+        }
+        
+        function markAsRead(notificationId) {
+            fetch('/notifications/mark-read/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                    'X-CSRFToken': csrftoken,
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                body: 'notification_id=' + encodeURIComponent(notificationId)
+            }).then(function(response) {
+                return response.json();
+            }).then(function(data) {
+                if (data.status === 'success') {
+                    checkNewNotifications();
+                }
+            }).catch(function(error) {
+                console.error('Error marking notification as read:', error);
+            });
+        }
+        
+        function markAllAsRead() {
+            fetch('/notifications/mark-read/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                    'X-CSRFToken': csrftoken,
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                body: 'mark_all=true'
+            }).then(function(response) {
+                return response.json();
+            }).then(function(data) {
+                if (data.status === 'success') {
+                    checkNewNotifications();
+                    showNotificationToast({
+                        title: 'Success',
+                        message: data.message || 'All notifications marked as read',
+                        type: 'success'
+                    });
+                }
+            }).catch(function(error) {
+                console.error('Error marking all notifications as read:', error);
+            });
+        }
+        
+        function updateNotificationList(notifications) {
+            const notificationList = document.getElementById('notification-list');
+            if (!notificationList) return;
+            
+            let html = '';
+            
+            if (notifications && notifications.length > 0) {
+                notifications.forEach(function(notification) {
+                    let icon = 'fa-bell';
+                    let iconColor = 'text-primary';
+                    let link = notification.link || '#';
+                    
+                    if (notification.notification_type === 'follow') {
+                        icon = 'fa-user-plus';
+                        iconColor = 'text-primary';
+                    } else if (notification.notification_type === 'message') {
+                        icon = 'fa-envelope';
+                        iconColor = 'text-info';
+                    } else if (notification.notification_type === 'match') {
+                        icon = 'fa-handshake';
+                        iconColor = 'text-success';
+                    }
+                    
+                    // Add badge for match requests
+                    let badge = '';
+                    if (notification.notification_type === 'match') {
+                        badge = '<span class="badge bg-danger ms-2">Friend Request</span>';
+                    }
+                    
+                    // Format message notifications differently
+                    let displayTitle = notification.title || 'Notification';
+                    let displayMessage = notification.message || '';
+                    
+                    if (notification.notification_type === 'message') {
+                        // Extract sender name from message
+                        let senderName = notification.sender_name || 'Someone';
+                        displayTitle = '<strong>' + senderName + '</strong>';
+                        displayMessage = '<strong class="text-danger">New Message</strong>';
+                    }
+                    
+                    html += '<li>';
+                    html += '<a class="dropdown-item notification-item ' + (notification.is_read ? '' : 'unread') + '" href="' + link + '" onclick="markAsRead(' + notification.id + ')">';
+                    html += '<div class="d-flex">';
+                    html += '<div class="flex-shrink-0"><i class="fas ' + icon + ' ' + iconColor + ' fa-lg"></i></div>';
+                    html += '<div class="flex-grow-1 ms-3">';
+                    html += '<div class="fw-bold">' + displayTitle + badge + '</div>';
+                    html += '<div class="small">' + displayMessage + '</div>';
+                    html += '<div class="small text-muted">' + formatTime(notification.created_at) + '</div>';
+                    html += '</div>';
+                    html += '</div>';
+                    html += '</a>';
+                    html += '</li>';
+                });
+            } else {
+                html = '<li><a class="dropdown-item text-muted text-center py-3"><i class="fas fa-bell-slash me-2"></i>No new notifications</a></li>';
+            }
+            
+            notificationList.innerHTML = html;
+        }
+        
+        // Function to update match request count
+        function updateMatchRequestCount(count) {
+            const countBadge = document.getElementById('matchRequestCount');
+            const noRequestsText = document.getElementById('noMatchRequestsText');
+            
+            if (count > 0) {
+                countBadge.textContent = count;
+                countBadge.style.display = 'block';
+                if (noRequestsText) noRequestsText.style.display = 'none';
+                
+                // Update browser tab title with count
+                const title = document.title;
+                document.title = '(' + count + ') ' + title.replace(/^\(\d+\)\s*/, '');
+            } else {
+                countBadge.style.display = 'none';
+                if (noRequestsText) noRequestsText.style.display = 'block';
+                // Remove count from title if present
+                document.title = document.title.replace(/^\(\d+\)\s*/, '');
+            }
+        }
+        
+        // Function to update notification count in UI
+        function updateNotificationCount(count) {
+            const notificationCount = document.getElementById('notification-count');
+            if (count > 0) {
+                notificationCount.textContent = count;
+                notificationCount.style.display = 'block';
+                // Update browser tab title with count
+                const title = document.title;
+                document.title = '(' + count + ') ' + title.replace(/^\(\d+\)\s*/, '');
+            } else {
+                notificationCount.style.display = 'none';
+                // Remove count from title if present
+                document.title = document.title.replace(/^\(\d+\)\s*/, '');
+            }
+        }
+        
+        // Function to load match requests
+        function loadMatchRequests() {
+            fetch('/api/match-requests/')
+                .then(function(response) { return response.json(); })
+                .then(function(data) {
+                    const container = document.getElementById('matchRequestsList');
+                    const noRequestsText = document.getElementById('noMatchRequestsText');
+                    
+                    if (data.count > 0) {
+                        container.innerHTML = '';
+                        data.requests.forEach(function(request) {
+                            const requestElement = document.createElement('div');
+                            requestElement.className = 'dropdown-item d-flex align-items-center';
+                            
+                            // Create the HTML content using string concatenation instead of template literals
+                            var htmlContent = '';
+                            htmlContent += '<div class="flex-shrink-0 me-3">';
+                            htmlContent += '<img src="' + (request.sender_avatar || '#') + '" ';
+                            htmlContent += 'class="rounded-circle" ';
+                            htmlContent += 'alt="' + request.sender_name + '" ';
+                            htmlContent += 'style="width: 40px; height: 40px; object-fit: cover;">';
+                            htmlContent += '</div>';
+                            htmlContent += '<div class="flex-grow-1">';
+                            htmlContent += '<div class="d-flex justify-content-between align-items-center">';
+                            htmlContent += '<h6 class="mb-0">' + request.sender_name + '</h6>';
+                            htmlContent += '<small class="text-muted">' + request.time_ago + '</small>';
+                            htmlContent += '</div>';
+                            htmlContent += '<p class="mb-0 small text-muted">' + (request.message || 'Sent you a match request') + '</p>';
+                            htmlContent += '<div class="mt-1">';
+                            htmlContent += '<button class="btn btn-sm btn-success me-1" onclick="acceptMatchRequest(' + request.id + ')">';
+                            htmlContent += '<i class="fas fa-check"></i> Accept';
+                            htmlContent += '</button>';
+                            htmlContent += '<button class="btn btn-sm btn-outline-danger" onclick="rejectMatchRequest(' + request.id + ')">';
+                            htmlContent += '<i class="fas fa-times"></i> Reject';
+                            htmlContent += '</button>';
+                            htmlContent += '</div>';
+                            htmlContent += '</div>';
+                            
+                            requestElement.innerHTML = htmlContent;
+                            container.appendChild(requestElement);
+                        });
+                        if (noRequestsText) noRequestsText.classList.add('d-none');
+                    } else {
+                        if (noRequestsText) noRequestsText.classList.remove('d-none');
+                    }
+                    
+                    updateMatchRequestCount(data.count);
+                })
+                .catch(function(error) { 
+                    console.error('Error loading match requests:', error); 
+                });
+        }
+        
+        // Function to accept match request
+        function acceptMatchRequest(requestId) {
+            fetch('/match/accept/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                    'X-CSRFToken': csrftoken,
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                body: 'match_id=' + encodeURIComponent(requestId)
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.status === 'success') {
+                    loadMatchRequests(); // Reload the list
+                    showNotificationToast({
+                        title: 'Match Accepted',
+                        message: data.message || 'Match request accepted',
+                        type: 'success'
+                    });
+                }
+            });
+        }
+        
+        // Function to reject match request
+        function rejectMatchRequest(requestId) {
+            if (!confirm('Are you sure you want to reject this match request?')) return;
+            
+            fetch('/match/reject/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                    'X-CSRFToken': csrftoken,
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                body: 'match_id=' + encodeURIComponent(requestId)
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.status === 'success') {
+                    loadMatchRequests(); // Reload the list
+                    showNotificationToast({
+                        title: 'Match Rejected',
+                        message: data.message || 'Match request rejected',
+                        type: 'info'
+                    });
+                }
+            });
+        }
+        
+        // Function to check potential matches
+        function checkPotentialMatches() {
+            fetch('/api/potential-matches-count/')
+                .then(function(response) { return response.json(); })
+                .then(function(data) {
+                    const badge = document.getElementById('match-badge');
+                    if (badge && data.count > 0) {
+                        badge.textContent = data.count;
+                        badge.style.display = 'inline-block';
+                    } else if (badge) {
+                        badge.style.display = 'none';
+                    }
+                })
+                .catch(function(error) { console.error('Error fetching potential matches:', error); });
+        }
+        
+        // Initial check for notifications and potential matches
+        checkNewNotifications();
+        checkPotentialMatches();
+        
+        // Check every 30 seconds
+        setInterval(checkNewNotifications, 30000);
+        setInterval(checkPotentialMatches, 60000); // Check potential matches every minute
+        {% endif %}
+    });
+    </script>
+{{ ... }}
+        {% block scripts %}{% endblock %}
 </body>
 </html>

@@ -1,0 +1,113 @@
+@startuml Simple_Admin_Lifecycle
+
+title Skill Barter Platform - Simple Admin Lifecycle State Diagram
+
+[*] --> Login
+
+Login --> Dashboard : Authenticate
+
+Dashboard --> ManagingUsers : View users section
+
+Dashboard --> ManagingSkills : View skills section
+
+Dashboard --> ManagingReports : View reports section
+
+Dashboard --> ManagingAds : View ads section
+
+ManagingUsers --> ViewingUserList : Browse users
+
+ViewingUserList --> ViewingUserDetail : Select user
+
+ViewingUserDetail --> SuspendingUser : Suspend action
+
+ViewingUserDetail --> DeletingUser : Delete action
+
+ViewingUserDetail --> ActivatingUser : Activate action
+
+SuspendingUser --> ViewingUserList : Confirm suspension
+
+DeletingUser --> ViewingUserList : Confirm deletion
+
+ActivatingUser --> ViewingUserList : Confirm activation
+
+ViewingUserList --> ManagingUsers : Back
+
+ManagingSkills --> ReviewingSkillRequests : View pending requests
+
+ReviewingSkillRequests --> ApprovingSkill : Approve
+
+ReviewingSkillRequests --> RejectingSkill : Reject
+
+ApprovingSkill --> ManagingSkills : Skill created
+
+RejectingSkill --> ManagingSkills : Request rejected
+
+ManagingSkills --> ManagingSkillList : View all skills
+
+ManagingSkillList --> EditingSkill : Edit skill
+
+ManagingSkillList --> DeletingSkill : Delete skill
+
+EditingSkill --> ManagingSkillList : Save changes
+
+DeletingSkill --> ManagingSkillList : Confirm deletion
+
+ManagingSkillList --> ManagingSkills : Back
+
+ManagingReports --> ViewingReports : Browse reports
+
+ViewingReports --> ReviewingReport : Select report
+
+ReviewingReport --> TakingAction : Take action
+
+ReviewingReport --> DismissingReport : Dismiss
+
+TakingAction --> ViewingReports : Action completed
+
+DismissingReport --> ViewingReports : Report dismissed
+
+ViewingReports --> ManagingReports : Back
+
+ManagingAds --> CreatingAd : Create new ad
+
+ManagingAds --> EditingAd : Edit existing ad
+
+ManagingAds --> DeletingAd : Delete ad
+
+CreatingAd --> ManagingAds : Ad created
+
+EditingAd --> ManagingAds : Ad updated
+
+DeletingAd --> ManagingAds : Ad deleted
+
+ManagingUsers --> Dashboard : Back to dashboard
+
+ManagingSkills --> Dashboard : Back to dashboard
+
+ManagingReports --> Dashboard : Back to dashboard
+
+ManagingAds --> Dashboard : Back to dashboard
+
+Dashboard --> [*] : Logout
+
+note right of Dashboard
+  Central hub for all
+  admin operations
+end note
+
+note right of ReviewingSkillRequests
+  Admin approves or rejects
+  user-submitted skill requests
+end note
+
+note right of ViewingUserDetail
+  Admin can suspend, delete,
+  or activate user accounts
+end note
+
+note right of ManagingReports
+  Handle user reports and
+  content moderation
+end note
+
+@enduml

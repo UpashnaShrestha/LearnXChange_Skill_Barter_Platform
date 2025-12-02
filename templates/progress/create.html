@@ -1,0 +1,108 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Track New Skill - Skill Barter{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-6">
+            <div class="card shadow-lg border-0 rounded-4">
+                <div class="card-header bg-gradient text-white py-4">
+                    <h3 class="mb-0">
+                        <i class="fas fa-plus-circle me-2"></i>Track New Skill
+                    </h3>
+                </div>
+                <div class="card-body p-4">
+                    <p class="text-muted mb-4">Start tracking your progress for a new skill. Set your goals and monitor your learning journey!</p>
+
+                    <form method="post">
+                        {% csrf_token %}
+                        
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">
+                                <i class="fas fa-book me-2"></i>Select Skill
+                            </label>
+                            <select name="skill" class="form-select" required>
+                                <option value="">Choose a skill...</option>
+                                {% for skill in skills %}
+                                    <option value="{{ skill.id }}">{{ skill.name }} ({{ skill.category }})</option>
+                                {% endfor %}
+                            </select>
+                            <small class="form-text text-muted">
+                                Select a skill you want to track progress for.
+                            </small>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">
+                                <i class="fas fa-user-graduate me-2"></i>Progress Type
+                            </label>
+                            <select name="progress_type" class="form-select" required>
+                                <option value="learning">Learning (I'm learning this skill)</option>
+                                <option value="teaching">Teaching (I'm teaching this skill)</option>
+                            </select>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">
+                                <i class="fas fa-target me-2"></i>Target Sessions
+                            </label>
+                            <input type="number" name="target_sessions" class="form-control" value="10" min="1" required>
+                            <small class="form-text text-muted">
+                                How many sessions do you want to complete?
+                            </small>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">
+                                <i class="fas fa-clock me-2"></i>Target Hours
+                            </label>
+                            <input type="number" name="target_hours" class="form-control" value="20" min="1" step="0.5" required>
+                            <small class="form-text text-muted">
+                                How many hours do you want to invest?
+                            </small>
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-gradient btn-lg">
+                                <i class="fas fa-check me-2"></i>Start Tracking
+                            </button>
+                            <a href="{% url 'progress_dashboard' %}" class="btn btn-outline-secondary btn-lg">
+                                <i class="fas fa-times me-2"></i>Cancel
+                            </a>
+                        </div>
+                    </form>
+
+                    {% if not skills %}
+                    <div class="alert alert-warning mt-4">
+                        <i class="fas fa-exclamation-triangle me-2"></i>
+                        <strong>No available skills to track.</strong>
+                        <p class="mb-0">You're already tracking all available skills, or no skills exist yet.</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.bg-gradient {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+
+.btn-gradient {
+    background: linear-gradient(135deg, #f97316 0%, #f59e0b 100%);
+    border: none;
+    color: white;
+    font-weight: 600;
+}
+
+.btn-gradient:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(249, 115, 22, 0.4);
+    color: white;
+}
+</style>
+{% endblock %}

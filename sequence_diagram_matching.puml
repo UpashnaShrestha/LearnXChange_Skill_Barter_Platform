@@ -1,0 +1,94 @@
+@startuml Matching_Process_Sequence
+
+title Skill Barter Platform - Matching and Match Request Flow
+
+actor "User A\n(Alice)" as UserA
+participant "Explore View" as Explore
+participant "Matching\nAlgorithm" as Matching
+participant "Database" as DB
+actor "User B\n(Bob)" as UserB
+participant "Notification\nService" as Notif
+
+UserA -> Explore: Navigate to Explore page
+activate Explore
+
+Explore -> Matching: Get user's skills
+activate Matching
+
+Matching -> DB: Query UserProfile\n(skills_to_learn, skills_to_teach)
+activate DB
+DB --> Matching: Return user skills
+deactivate DB
+
+Matching -> DB: Find matching users\n(complementary skills)
+activate DB
+DB --> Matching: Return match list
+deactivate DB
+
+Matching --> Explore: Return matching users
+deactivate Matching
+
+Explore --> UserA: Display potential matches
+deactivate Explore
+
+UserA -> Explore: Click on User B's profile
+activate Explore
+Explore --> UserA: Show User B details
+deactivate Explore
+
+UserA -> Explore: Send match request\n(with optional message)
+activate Explore
+
+Explore -> DB: Create Match record\n(sender=Alice, receiver=Bob,\nstatus=pending)
+activate DB
+DB --> Explore: Match created (id=1)
+deactivate DB
+
+Explore -> Notif: Create notification for User B
+activate Notif
+
+Notif -> DB: Insert Notification\n(type=match, recipient=Bob)
+activate DB
+DB --> Notif: Notification created
+deactivate DB
+
+Notif -> UserB: Send notification\n"Alice sent you a match request"
+activate UserB
+
+Explore --> UserA: Request sent successfully
+deactivate Explore
+
+UserB -> Explore: View match request
+deactivate UserB
+activate Explore
+
+Explore -> DB: Get match details
+activate DB
+DB --> Explore: Return match data
+deactivate DB
+
+Explore --> UserB: Show request details
+
+UserB -> Explore: Accept match request
+Explore -> DB: Update Match\n(status=accepted)
+activate DB
+DB --> Explore: Match updated
+deactivate DB
+
+Explore -> DB: Create mutual Follow records
+DB --> Explore: Follows created
+deactivate DB
+
+Explore -> Notif: Notify User A
+activate Notif
+Notif -> UserA: "Bob accepted your request"
+activate UserA
+deactivate Notif
+
+Explore --> UserB: Match accepted
+deactivate Explore
+
+UserA -> UserA: Can now message User B
+deactivate UserA
+
+@enduml

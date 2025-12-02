@@ -1,0 +1,262 @@
+{% extends 'base.html' %}
+
+{% block title %}All Users - Skill Barter{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Header Section -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h2 class="mb-0">
+                    <i class="fas fa-users me-2 text-primary"></i>All Users
+                    <span class="badge bg-primary ms-2">{{ users|length }}</span>
+                </h2>
+                <div>
+                    <a href="{% url 'explore' %}" class="btn btn-outline-primary">
+                        <i class="fas fa-compass me-2"></i>Explore Matches
+                    </a>
+                </div>
+            </div>
+            <p class="text-muted">Browse all users on the Skill Barter platform and discover potential skill exchange partners.</p>
+        </div>
+    </div>
+
+    <!-- Search Bar -->
+    <div class="row mb-4">
+        <div class="col-md-8 col-lg-6 mx-auto">
+            <form method="get" action="{% url 'all_users' %}">
+                <div class="input-group">
+                    <input type="text" 
+                           name="search" 
+                           class="form-control" 
+                           placeholder="Search users by name, username, location, or bio..." 
+                           value="{{ search_query }}"
+                           aria-label="Search users">
+                    <button class="btn btn-primary" type="submit">
+                        <i class="fas fa-search me-2"></i>Search
+                    </button>
+                    {% if search_query %}
+                        <a href="{% url 'all_users' %}" class="btn btn-outline-secondary">
+                            <i class="fas fa-times"></i>
+                        </a>
+                    {% endif %}
+                </div>
+            </form>
+        </div>
+    </div>
+
+    {% if search_query %}
+        <div class="row mb-3">
+            <div class="col-12">
+                <div class="alert alert-info">
+                    <i class="fas fa-info-circle me-2"></i>
+                    Showing results for "<strong>{{ search_query }}</strong>" - {{ users|length }} user(s) found
+                </div>
+            </div>
+        </div>
+    {% endif %}
+
+    <!-- Users Grid -->
+    {% if users %}
+        <div class="row g-4">
+            {% for profile in users %}
+                <div class="col-md-6 col-lg-4">
+                    <div class="card user-card h-100">
+                        <div class="card-body">
+                            <!-- User Avatar -->
+                            <div class="text-center mb-3">
+                                <a href="{% url 'user_detail' profile.user.id %}">
+                                    {% if profile.profile_picture %}
+                                        <img src="{{ profile.profile_picture.url }}" 
+                                             alt="{{ profile.user.username }}" 
+                                             class="rounded-circle"
+                                             style="width: 80px; height: 80px; object-fit: cover;">
+                                    {% else %}
+                                        <div class="avatar-placeholder mx-auto">
+                                            <i class="fas fa-user"></i>
+                                        </div>
+                                    {% endif %}
+                                </a>
+                            </div>
+
+                            <!-- User Info -->
+                            <h5 class="card-title text-center mb-2">
+                                <a href="{% url 'user_detail' profile.user.id %}" class="text-decoration-none text-dark">
+                                    {{ profile.user.get_full_name|default:profile.user.username }}
+                                </a>
+                            </h5>
+                            <p class="text-center text-muted small mb-3">
+                                <i class="fas fa-at me-1"></i>{{ profile.user.username }}
+                            </p>
+
+                            {% if profile.location %}
+                                <p class="text-center text-muted small mb-3">
+                                    <i class="fas fa-map-marker-alt me-1"></i>{{ profile.location }}
+                                </p>
+                            {% endif %}
+
+                            {% if profile.bio %}
+                                <p class="card-text small text-muted mb-3" style="min-height: 60px;">
+                                    {{ profile.bio|truncatewords:20 }}
+                                </p>
+                            {% else %}
+                                <p class="card-text small text-muted fst-italic mb-3" style="min-height: 60px;">
+                                    No bio available
+                                </p>
+                            {% endif %}
+
+                            <!-- Skills Section -->
+                            <div class="mb-3">
+                                {% if profile.skills_to_teach.exists %}
+                                    <div class="mb-2">
+                                        <small class="text-muted d-block mb-1">
+                                            <i class="fas fa-chalkboard-teacher me-1"></i>Teaching:
+                                        </small>
+                                        <div class="skill-matches">
+                                            {% for skill in profile.skills_to_teach.all|slice:":3" %}
+                                                <span class="badge bg-primary">{{ skill.name }}</span>
+                                            {% endfor %}
+                                            {% if profile.skills_to_teach.count > 3 %}
+                                                <span class="badge bg-secondary">+{{ profile.skills_to_teach.count|add:"-3" }} more</span>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                {% endif %}
+
+                                {% if profile.skills_to_learn.exists %}
+                                    <div>
+                                        <small class="text-muted d-block mb-1">
+                                            <i class="fas fa-graduation-cap me-1"></i>Learning:
+                                        </small>
+                                        <div class="skill-matches">
+                                            {% for skill in profile.skills_to_learn.all|slice:":3" %}
+                                                <span class="badge bg-success">{{ skill.name }}</span>
+                                            {% endfor %}
+                                            {% if profile.skills_to_learn.count > 3 %}
+                                                <span class="badge bg-secondary">+{{ profile.skills_to_learn.count|add:"-3" }} more</span>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                {% endif %}
+
+                                {% if not profile.skills_to_teach.exists and not profile.skills_to_learn.exists %}
+                                    <p class="text-muted small fst-italic text-center">No skills listed yet</p>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <!-- Card Footer with Actions -->
+                        <div class="card-footer bg-transparent">
+                            <div class="d-flex gap-2">
+                                <a href="{% url 'user_detail' profile.user.id %}" class="btn btn-outline-primary btn-sm flex-fill">
+                                    <i class="fas fa-eye me-1"></i>View Profile
+                                </a>
+                                {% if profile.user != request.user %}
+                                    <button class="btn btn-sm btn-success send-friend-request-btn"
+                                            data-user-id="{{ profile.user.id }}"
+                                            data-username="{{ profile.user.username }}">
+                                        <i class="fas fa-user-plus me-1"></i>
+                                        <span>Add Friend</span>
+                                    </button>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+
+        <!-- Pagination Info -->
+        <div class="row mt-4">
+            <div class="col-12 text-center">
+                <p class="text-muted">
+                    Showing {{ users|length }} user(s)
+                </p>
+            </div>
+        </div>
+    {% else %}
+        <!-- Empty State -->
+        <div class="row">
+            <div class="col-12">
+                <div class="empty-state">
+                    <i class="fas fa-users fa-4x text-muted mb-4"></i>
+                    <h3>No Users Found</h3>
+                    {% if search_query %}
+                        <p class="text-muted">No users match your search query "{{ search_query }}".</p>
+                        <a href="{% url 'all_users' %}" class="btn btn-primary mt-3">
+                            <i class="fas fa-users me-2"></i>View All Users
+                        </a>
+                    {% else %}
+                        <p class="text-muted">There are no users registered yet.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    {% endif %}
+</div>
+
+<script>
+$(document).ready(function() {
+    $('.send-friend-request-btn').on('click', function() {
+        const btn = $(this);
+        const userId = btn.data('user-id');
+        const username = btn.data('username');
+        
+        if (!confirm(`Send friend request to ${username}?`)) return;
+        
+        btn.prop('disabled', true);
+        
+        $.ajax({
+            url: '{% url "send_match_request" %}',
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': '{{ csrf_token }}',
+                'X-Requested-With': 'XMLHttpRequest'
+            },
+            data: {
+                'user_id': userId,
+                'message': 'I would like to connect and exchange skills with you!'
+            },
+            success: function(response) {
+                btn.removeClass('btn-success').addClass('btn-secondary');
+                btn.find('i').removeClass('fa-user-plus').addClass('fa-clock');
+                btn.find('span').text('Request Sent');
+                alert(response.message || 'Friend request sent!');
+            },
+            error: function(xhr) {
+                let errorMsg = 'Failed to send friend request';
+                try {
+                    const response = JSON.parse(xhr.responseText);
+                    errorMsg = response.error || errorMsg;
+                } catch(e) {}
+                alert(errorMsg);
+                btn.prop('disabled', false);
+            }
+        });
+    });
+});
+</script>
+
+<style>
+.user-card {
+    transition: all 0.3s ease;
+}
+
+.user-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+}
+
+.skill-matches {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+}
+
+.skill-matches .badge {
+    font-size: 0.7rem;
+    padding: 0.25rem 0.5rem;
+}
+</style>
+{% endblock %}

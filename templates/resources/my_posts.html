@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% block title %}My Posts - SkillFeed{% endblock %}
+{% block content %}
+<div class="container py-5">
+    <h2><i class="fas fa-user me-2"></i>My Posts ({{ total_posts }})</h2>
+    <a href="{% url 'create_resource_post' %}" class="btn btn-primary mb-4">
+        <i class="fas fa-plus me-1"></i>Create New Post
+    </a>
+    
+    {% for post in page_obj %}
+        <div class="card mb-3">
+            <div class="card-body">
+                <h5><a href="{% url 'resource_detail' post.pk %}">{{ post.title }}</a></h5>
+                <p>{{ post.description|truncatewords:30 }}</p>
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <span><i class="fas fa-heart"></i> {{ post.like_count }}</span>
+                        <span class="ms-3"><i class="fas fa-comment"></i> {{ post.comment_count }}</span>
+                    </div>
+                    <div>
+                        <a href="{% url 'edit_resource_post' post.pk %}" class="btn btn-sm btn-outline-primary">Edit</a>
+                        <a href="{% url 'delete_resource_post' post.pk %}" class="btn btn-sm btn-outline-danger">Delete</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% empty %}
+        <p class="text-center text-muted">You haven't created any posts yet.</p>
+    {% endfor %}
+</div>
+{% endblock %}

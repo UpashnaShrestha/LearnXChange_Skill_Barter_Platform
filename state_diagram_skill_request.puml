@@ -1,0 +1,58 @@
+@startuml Skill_Request_State_Diagram
+
+title Skill Barter Platform - Skill Request Workflow
+
+[*] --> Submitted
+
+Submitted --> Pending : Request created\nby user
+
+Pending --> UnderReview : Admin opens\nrequest
+
+UnderReview --> Approved : Admin approves\n(valid skill)
+UnderReview --> Rejected : Admin rejects\n(duplicate/invalid)
+
+Approved --> SkillCreated : New skill added\nto system
+
+SkillCreated --> [*] : User notified\nSkill available
+
+Rejected --> [*] : User notified\nwith reason
+
+note right of Submitted
+  User fills form with:
+  - Skill name
+  - Category
+  - Description
+end note
+
+note right of Pending
+  status = "pending"
+  Waiting for admin
+  review
+end note
+
+note right of UnderReview
+  Admin is reviewing:
+  - Check duplicates
+  - Validate category
+  - Review description
+end note
+
+note right of Approved
+  status = "approved"
+  reviewed_by = Admin
+  admin_notes added
+end note
+
+note right of Rejected
+  status = "rejected"
+  admin_notes explain
+  rejection reason
+end note
+
+note right of SkillCreated
+  New Skill object
+  created in database
+  Available for all users
+end note
+
+@enduml

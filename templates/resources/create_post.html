@@ -1,0 +1,119 @@
+{% extends 'base.html' %}
+
+{% block title %}{% if is_edit %}Edit{% else %}Create{% endif %} Resource - SkillFeed{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow-lg border-0 rounded-4">
+                <div class="card-header bg-gradient text-white py-4">
+                    <h3 class="mb-0">
+                        <i class="fas fa-{% if is_edit %}edit{% else %}plus-circle{% endif %} me-2"></i>
+                        {% if is_edit %}Edit Resource{% else %}Share a Resource{% endif %}
+                    </h3>
+                </div>
+                <div class="card-body p-4">
+                    <form method="post" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        
+                        {% if form.non_field_errors %}
+                            <div class="alert alert-danger">
+                                {{ form.non_field_errors }}
+                            </div>
+                        {% endif %}
+                        
+                        <!-- Title -->
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">{{ form.title.label }}</label>
+                            {{ form.title }}
+                            {% if form.title.errors %}
+                                <div class="text-danger mt-1">{{ form.title.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                        
+                        <!-- Category -->
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">{{ form.category.label }}</label>
+                            {{ form.category }}
+                            {% if form.category.errors %}
+                                <div class="text-danger mt-1">{{ form.category.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                        
+                        <!-- Description -->
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">{{ form.description.label }}</label>
+                            {{ form.description }}
+                            <small class="form-text text-muted">{{ form.description.help_text }}</small>
+                            {% if form.description.errors %}
+                                <div class="text-danger mt-1">{{ form.description.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                        
+                        <!-- File Upload -->
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">{{ form.file.label }}</label>
+                            {{ form.file }}
+                            <small class="form-text text-muted d-block">{{ form.file.help_text }}</small>
+                            {% if form.file.errors %}
+                                <div class="text-danger mt-1">{{ form.file.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                        
+                        <!-- External Link -->
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">{{ form.external_link.label }}</label>
+                            {{ form.external_link }}
+                            <small class="form-text text-muted">{{ form.external_link.help_text }}</small>
+                            {% if form.external_link.errors %}
+                                <div class="text-danger mt-1">{{ form.external_link.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                        
+                        <!-- Hashtags -->
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">{{ form.hashtags.label }}</label>
+                            {{ form.hashtags }}
+                            <small class="form-text text-muted">{{ form.hashtags.help_text }}</small>
+                            {% if form.hashtags.errors %}
+                                <div class="text-danger mt-1">{{ form.hashtags.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                        
+                        <!-- Buttons -->
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-gradient btn-lg">
+                                <i class="fas fa-{% if is_edit %}save{% else %}paper-plane{% endif %} me-2"></i>
+                                {% if is_edit %}Update Resource{% else %}Share Resource{% endif %}
+                            </button>
+                            <a href="{% url 'resource_feed' %}" class="btn btn-outline-secondary btn-lg">
+                                <i class="fas fa-times me-2"></i>Cancel
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.bg-gradient {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+
+.btn-gradient {
+    background: linear-gradient(135deg, #f97316 0%, #f59e0b 100%);
+    border: none;
+    color: white;
+    font-weight: 600;
+}
+
+.btn-gradient:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(249, 115, 22, 0.4);
+    color: white;
+}
+</style>
+{% endblock %}

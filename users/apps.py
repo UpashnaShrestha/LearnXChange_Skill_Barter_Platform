@@ -6,4 +6,7 @@ class UsersConfig(AppConfig):
     name = 'users'
     
     def ready(self):
-        import users.signals
+        import users.signals_resources
+        import users.signals_sessions
+        import users.signals_progress
+

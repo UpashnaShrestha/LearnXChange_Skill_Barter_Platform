@@ -10,18 +10,37 @@
                 <i class="fas fa-arrow-left me-2"></i>Back to Explore
             </a>
             
-            <button class="btn follow-btn {% if is_following %}btn-success{% else %}btn-outline-success{% endif %}" 
-                    data-user-id="{{ profile.user.id }}">
-                <i class="fas fa-{% if is_following %}check{% else %}plus{% endif %} me-1"></i>
-                {% if is_following %}Following{% else %}Follow{% endif %}
-            </button>
+            {% if user != profile.user %}
+                {% if match_status == 'friends' %}
+                    <span class="badge bg-success py-2 px-3 fs-6">
+                        <i class="fas fa-check-circle me-1"></i>Friends
+                    </span>
+                {% elif match_status == 'request_sent' %}
+                    <button class="btn btn-secondary" disabled>
+                        <i class="fas fa-clock me-1"></i>Request Sent
+                    </button>
+                {% elif match_status == 'request_received' %}
+                    <a href="{% url 'my_matches' %}" class="btn btn-info">
+                        <i class="fas fa-envelope me-1"></i>Respond to Request
+                    </a>
+                {% else %}
+                    <button class="btn btn-success" id="send-friend-request" 
+                            data-user-id="{{ profile.user.id }}"
+                            data-username="{{ profile.user.username }}">
+                        <i class="fas fa-user-plus me-1"></i>Send Friend Request
+                    </button>
+                {% endif %}
+            {% endif %}
         </div>
+        
+        <!-- Animated Banner Ad -->
+        {% include 'ads/animated_banner_ad.html' %}
         
         <div class="card profile-card">
             <div class="profile-header text-center">
                 <div class="d-flex justify-content-center mb-3">
                     {% if profile.profile_picture %}
-                        <img src="{{ profile.profile_picture }}" alt="{{ profile.user.username }}" class="rounded-circle profile-avatar">
+                        <img src="{{ profile.profile_picture.url }}" alt="{{ profile.user.username }}" class="rounded-circle profile-avatar">
                     {% else %}
                         <div class="rounded-circle profile-avatar-placeholder d-flex align-items-center justify-content-center">
                             <i class="fas fa-user"></i>
@@ -40,6 +59,38 @@
                     <div class="mb-4">
                         <h5><i class="fas fa-info-circle me-2"></i>About</h5>
                         <p class="text-muted">{{ profile.bio }}</p>
+                    </div>
+                {% endif %}
+                
+                <!-- Distance Display -->
+                {% if distance %}
+                    <div class="alert alert-info mb-4">
+                        <i class="fas fa-map-marker-alt me-2"></i>
+                        <strong>Distance:</strong> {{ distance }} km away
+                        <small class="d-block mt-1">
+                            <i class="fas fa-info-circle me-1"></i>
+                            Close enough for in-person skill exchange!
+                        </small>
+                    </div>
+                {% endif %}
+                
+                <!-- User Location Map -->
+                {% if profile.latitude and profile.longitude %}
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <h6 class="mb-0">
+                                <i class="fas fa-map-marked-alt me-2"></i>Location
+                            </h6>
+                        </div>
+                        <div class="card-body p-0">
+                            <div id="userMap" style="height: 300px; width: 100%;"></div>
+                        </div>
+                        <div class="card-footer">
+                            <small class="text-muted">
+                                <i class="fas fa-info-circle me-1"></i>
+                                {{ profile.location|default:"Location set on map" }}
+                            </small>
+                        </div>
                     </div>
                 {% endif %}
                 
@@ -91,15 +142,6 @@
                     </div>
                 </div>
                 
-                {% if user.is_authenticated and user != profile.user %}
-                    <div class="text-center mt-4">
-                        <button class="btn btn-primary btn-lg follow-btn {% if is_following %}btn-success{% else %}btn-outline-success{% endif %}" 
-                                data-user-id="{{ profile.user.id }}">
-                            <i class="fas fa-{% if is_following %}check{% else %}plus{% endif %} me-1"></i>
-                            {% if is_following %}Following{% else %}Follow{% endif %}
-                        </button>
-                    </div>
-                {% endif %}
             </div>
         </div>
     </div>
@@ -108,59 +150,107 @@
 
 {% block scripts %}
 <script>
+// Handle friend request
 $(document).ready(function() {
-    $('.follow-btn').click(function() {
-        const btn = $(this);
-        const userId = btn.data('user-id');
+    $('#send-friend-request').on('click', function() {
+        const userId = $(this).data('user-id');
+        const username = $(this).data('username');
+        const $button = $(this);
         
-        // Disable button during request
-        btn.prop('disabled', true);
+        // No confirmation - just send
+        $button.prop('disabled', true).html('<i class="fas fa-spinner fa-spin me-1"></i>Sending...');
         
         $.ajax({
-            url: '{% url "follow_user" %}',
-            type: 'POST',
+            url: '{% url "send_match_request" %}',
+            method: 'POST',
             data: {
                 'user_id': userId,
-                'csrfmiddlewaretoken': $('[name=csrfmiddlewaretoken]').val()
+                'message': 'I would like to connect and exchange skills with you!',
+                'csrfmiddlewaretoken': '{{ csrf_token }}'
             },
             success: function(response) {
-                if (response.status === 'followed') {
-                    btn.removeClass('btn-outline-success').addClass('btn-success');
-                    btn.html('<i class="fas fa-check me-1"></i>Following');
-                } else if (response.status === 'unfollowed') {
-                    btn.removeClass('btn-success').addClass('btn-outline-success');
-                    btn.html('<i class="fas fa-plus me-1"></i>Follow');
-                }
-                
-                // Show success message
-                if (response.message) {
-                    showMessage(response.message, 'success');
-                }
+                showToast('Success!', `Friend request sent to ${username}`, 'success');
+                $button.html('<i class="fas fa-clock me-1"></i>Request Sent').removeClass('btn-success').addClass('btn-secondary');
             },
             error: function(xhr) {
-                const response = JSON.parse(xhr.responseText);
-                showMessage(response.error || 'An error occurred', 'danger');
-            },
-            complete: function() {
-                btn.prop('disabled', false);
+                const errorMsg = xhr.responseJSON?.error || 'Failed to send friend request';
+                showToast('Error', errorMsg, 'danger');
+                $button.html('<i class="fas fa-user-plus me-1"></i>Send Friend Request').prop('disabled', false);
             }
         });
     });
     
-    function showMessage(message, type) {
-        const alertHtml = `
-            <div class="alert alert-${type} alert-dismissible fade show" role="alert">
-                ${message}
-                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    function showToast(title, message, type) {
+        const toastId = 'toast-' + Date.now();
+        const toastHtml = `
+        <div class="position-fixed bottom-0 end-0 p-3" style="z-index: 11">
+            <div id="${toastId}" class="toast" role="alert" aria-live="assertive" aria-atomic="true">
+                <div class="toast-header bg-${type} text-white">
+                    <strong class="me-auto">${title}</strong>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="toast"></button>
+                </div>
+                <div class="toast-body">
+                    ${message}
+                </div>
             </div>
-        `;
-        $('main .container').prepend(alertHtml);
+        </div>`;
         
-        // Auto-dismiss after 3 seconds
-        setTimeout(function() {
-            $('.alert').alert('close');
-        }, 3000);
+        $('body').append(toastHtml);
+        const toastElement = document.getElementById(toastId);
+        const toast = new bootstrap.Toast(toastElement, { autohide: true, delay: 3000 });
+        toast.show();
+        
+        $(toastElement).on('hidden.bs.toast', function() {
+            $(this).closest('.position-fixed').remove();
+        });
     }
 });
+</script>
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+{% if profile.latitude and profile.longitude %}
+document.addEventListener('DOMContentLoaded', function() {
+    const userLat = {{ profile.latitude }};
+    const userLng = {{ profile.longitude }};
+    
+    const map = L.map('userMap').setView([userLat, userLng], 13);
+    
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '© OpenStreetMap contributors',
+        maxZoom: 19
+    }).addTo(map);
+    
+    // Add marker for this user
+    const marker = L.marker([userLat, userLng]).addTo(map);
+    marker.bindPopup("<b>{{ profile.user.username }}</b><br>{{ profile.location|default:'User location' }}").openPopup();
+    
+    {% if request.user.userprofile.latitude and request.user.userprofile.longitude %}
+        // Add marker for current user
+        const myLat = {{ request.user.userprofile.latitude }};
+        const myLng = {{ request.user.userprofile.longitude }};
+        
+        const myMarker = L.marker([myLat, myLng], {
+            icon: L.icon({
+                iconUrl: 'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-blue.png',
+                shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-shadow.png',
+                iconSize: [25, 41],
+                iconAnchor: [12, 41],
+                popupAnchor: [1, -34],
+                shadowSize: [41, 41]
+            })
+        }).addTo(map);
+        myMarker.bindPopup("<b>You</b><br>{{ request.user.userprofile.location|default:'Your location' }}");
+        
+        // Draw line between users
+        const latlngs = [[userLat, userLng], [myLat, myLng]];
+        const polyline = L.polyline(latlngs, {color: '#667eea', weight: 2, dashArray: '5, 10'}).addTo(map);
+        
+        // Fit bounds to show both markers
+        map.fitBounds(polyline.getBounds(), {padding: [50, 50]});
+    {% endif %}
+});
+{% endif %}
 </script>
 {% endblock %}

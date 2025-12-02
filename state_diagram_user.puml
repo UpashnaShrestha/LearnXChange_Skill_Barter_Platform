@@ -1,0 +1,71 @@
+@startuml User_Account_State_Diagram
+
+title Skill Barter Platform - User Account Lifecycle
+
+[*] --> Registered
+
+Registered --> ProfileIncomplete : Account created\nProfile empty
+
+ProfileIncomplete --> ProfileComplete : User adds skills\nand bio
+
+ProfileComplete --> Active : User can now\nexplore matches
+
+Active --> Exploring : Browsing potential\nmatches
+
+Exploring --> MatchRequested : Sent match\nrequest
+
+MatchRequested --> Matched : Request accepted
+
+Matched --> Messaging : Active conversation\nwith match
+
+Messaging --> Active : Continue using\nplatform
+
+Active --> Inactive : No activity for\n90 days
+
+Inactive --> Active : User logs in\nagain
+
+Active --> Suspended : Admin action\n(violation)
+
+Suspended --> Active : Admin reinstates\naccount
+
+Suspended --> Deleted : Permanent ban
+
+Active --> Deleted : User deletes\naccount
+
+Deleted --> [*]
+
+note right of Registered
+  User account created
+  Email verified
+  Password set
+end note
+
+note right of ProfileIncomplete
+  Missing:
+  - Skills to learn
+  - Skills to teach
+  - Bio/location
+end note
+
+note right of ProfileComplete
+  Has at least:
+  - 1 skill to learn
+  - 1 skill to teach
+  - Basic profile info
+end note
+
+note right of Active
+  Can:
+  - Explore users
+  - Send requests
+  - Message matches
+  - Follow users
+end note
+
+note right of Matched
+  Has accepted matches
+  Can communicate
+  Can exchange skills
+end note
+
+@enduml

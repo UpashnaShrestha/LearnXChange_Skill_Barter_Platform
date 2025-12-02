@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% block title %}Report Post{% endblock %}
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-warning text-white">
+                    <h4><i class="fas fa-flag me-2"></i>Report Post</h4>
+                </div>
+                <div class="card-body">
+                    <p class="text-muted">Reporting: <strong>{{ post.title }}</strong></p>
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="mb-3">
+                            <label class="form-label">{{ form.reason.label }}</label>
+                            {{ form.reason }}
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">{{ form.description.label }}</label>
+                            {{ form.description }}
+                        </div>
+                        <button type="submit" class="btn btn-warning">Submit Report</button>
+                        <a href="{% url 'resource_detail' post.pk %}" class="btn btn-secondary">Cancel</a>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

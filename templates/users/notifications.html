@@ -1,0 +1,343 @@
+{% extends 'base.html' %}
+
+{% block title %}Notifications - Skill Barter{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h2 class="mb-0">
+                    <i class="fas fa-bell me-2 text-primary"></i>Notifications
+                </h2>
+                {% if notifications %}
+                    <button class="btn btn-outline-primary" onclick="markAllAsRead()">
+                        <i class="fas fa-check-double me-2"></i>Mark All as Read
+                    </button>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Notifications List -->
+    {% if notifications %}
+        <div class="row">
+            <div class="col-12">
+                <div class="list-group">
+                    {% for notification in notifications %}
+                        <div class="list-group-item {% if not notification.is_read %}list-group-item-action border-start border-primary border-4{% endif %}" 
+                             style="{% if not notification.is_read %}background-color: #f8f9fa;{% endif %}">
+                            <div class="d-flex w-100 justify-content-between align-items-start">
+                                <div class="flex-grow-1">
+                                    <div class="d-flex align-items-center mb-2">
+                                        <!-- Notification Icon -->
+                                        <div class="notification-icon me-3">
+                                            {% if notification.notification_type == 'follow' %}
+                                                <i class="fas fa-user-plus text-primary"></i>
+                                            {% elif notification.notification_type == 'message' %}
+                                                <i class="fas fa-envelope text-info"></i>
+                                            {% elif notification.notification_type == 'match' %}
+                                                <i class="fas fa-handshake text-success"></i>
+                                            {% elif notification.notification_type == 'system' %}
+                                                <i class="fas fa-info-circle text-warning"></i>
+                                            {% else %}
+                                                <i class="fas fa-bell text-secondary"></i>
+                                            {% endif %}
+                                        </div>
+                                        
+                                        <!-- Notification Content -->
+                                        <div class="flex-grow-1">
+                                            <h6 class="mb-1">
+                                                {{ notification.title }}
+                                                {% if not notification.is_read %}
+                                                    <span class="badge bg-primary ms-2">New</span>
+                                                {% endif %}
+                                            </h6>
+                                            <p class="mb-1 text-muted">{{ notification.message }}</p>
+                                            {% if notification.sender %}
+                                                <small class="text-muted">
+                                                    <i class="fas fa-user me-1"></i>
+                                                    From: <strong>{{ notification.sender.username }}</strong>
+                                                </small>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- Timestamp -->
+                                    <small class="text-muted">
+                                        <i class="fas fa-clock me-1"></i>
+                                        {{ notification.created_at|timesince }} ago
+                                    </small>
+                                </div>
+                                
+                                <!-- Actions -->
+                                <div class="ms-3 d-flex flex-column gap-2">
+                                    {% if notification.notification_type == 'match' and 'sent you a match request' in notification.message %}
+                                        <!-- Match request notification with Accept/Reject buttons -->
+                                        <div class="btn-group" role="group">
+                                            <button class="btn btn-sm btn-success accept-match-btn" 
+                                                    data-notification-id="{{ notification.id }}"
+                                                    data-sender-id="{{ notification.sender.id }}">
+                                                <i class="fas fa-check me-1"></i>Accept
+                                            </button>
+                                            <button class="btn btn-sm btn-danger reject-match-btn" 
+                                                    data-notification-id="{{ notification.id }}"
+                                                    data-sender-id="{{ notification.sender.id }}">
+                                                <i class="fas fa-times me-1"></i>Reject
+                                            </button>
+                                        </div>
+                                    {% elif notification.link %}
+                                        <a href="{{ notification.link }}" class="btn btn-sm btn-outline-primary">
+                                            <i class="fas fa-external-link-alt me-1"></i>View
+                                        </a>
+                                    {% endif %}
+                                    {% if not notification.is_read %}
+                                        <button class="btn btn-sm btn-outline-secondary" 
+                                                onclick="markAsRead({{ notification.id }})">
+                                            <i class="fas fa-check"></i>
+                                        </button>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+                
+                <!-- Pagination Info -->
+                <div class="mt-4 text-center">
+                    <p class="text-muted">
+                        Showing {{ notifications|length }} notification(s)
+                    </p>
+                </div>
+            </div>
+        </div>
+    {% else %}
+        <!-- Empty State -->
+        <div class="row">
+            <div class="col-12">
+                <div class="empty-state">
+                    <i class="fas fa-bell-slash fa-4x text-muted mb-4"></i>
+                    <h3>No Notifications</h3>
+                    <p class="text-muted">You're all caught up! New notifications will appear here.</p>
+                    <a href="{% url 'explore' %}" class="btn btn-primary mt-3">
+                        <i class="fas fa-compass me-2"></i>Explore Users
+                    </a>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+</div>
+
+<script>
+function markAsRead(notificationId) {
+    fetch('{% url "mark_notifications_read" %}', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+            'X-CSRFToken': '{{ csrf_token }}'
+        },
+        body: `notification_id=${notificationId}`
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.status === 'success') {
+            location.reload();
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+    });
+}
+
+function markAllAsRead() {
+    fetch('{% url "mark_notifications_read" %}', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+            'X-CSRFToken': '{{ csrf_token }}'
+        },
+        body: 'mark_all=true'
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.status === 'success') {
+            location.reload();
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+    });
+}
+
+// Handle Accept Match Request
+$(document).on('click', '.accept-match-btn', function() {
+    const btn = $(this);
+    const notificationId = btn.data('notification-id');
+    const senderId = btn.data('sender-id');
+    const btnGroup = btn.closest('.btn-group');
+    
+    btn.prop('disabled', true).html('<i class="fas fa-spinner fa-spin"></i>');
+    btnGroup.find('.reject-match-btn').prop('disabled', true);
+    
+    // Find the match request ID
+    $.ajax({
+        url: '{% url "get_match_requests" %}',
+        method: 'GET',
+        success: function(response) {
+            const matchRequest = response.requests.find(r => r.sender_id === senderId);
+            if (matchRequest) {
+                // Accept the match
+                $.ajax({
+                    url: '{% url "accept_match_request" %}',
+                    method: 'POST',
+                    headers: {
+                        'X-CSRFToken': '{{ csrf_token }}'
+                    },
+                    data: {
+                        'match_id': matchRequest.id
+                    },
+                    success: function(response) {
+                        showToast('Success!', 'Match request accepted. You are now friends!', 'success');
+                        // Replace buttons with status message
+                        btnGroup.html('<span class="badge bg-success"><i class="fas fa-check me-1"></i>Accepted</span>');
+                        // Fade out after 2 seconds
+                        setTimeout(function() {
+                            btn.closest('.list-group-item').fadeOut(300, function() {
+                                $(this).remove();
+                                // Reload if no notifications left
+                                if ($('.list-group-item').length === 0) {
+                                    location.reload();
+                                }
+                            });
+                        }, 2000);
+                    },
+                    error: function(xhr) {
+                        showToast('Error', 'Failed to accept request', 'danger');
+                        btn.prop('disabled', false).html('<i class="fas fa-check me-1"></i>Accept');
+                        btnGroup.find('.reject-match-btn').prop('disabled', false);
+                    }
+                });
+            } else {
+                showToast('Error', 'Match request not found', 'danger');
+                btn.prop('disabled', false).html('<i class="fas fa-check me-1"></i>Accept');
+                btnGroup.find('.reject-match-btn').prop('disabled', false);
+            }
+        },
+        error: function() {
+            showToast('Error', 'Failed to load match requests', 'danger');
+            btn.prop('disabled', false).html('<i class="fas fa-check me-1"></i>Accept');
+            btnGroup.find('.reject-match-btn').prop('disabled', false);
+        }
+    });
+});
+
+// Handle Reject Match Request
+$(document).on('click', '.reject-match-btn', function() {
+    const btn = $(this);
+    const notificationId = btn.data('notification-id');
+    const senderId = btn.data('sender-id');
+    const btnGroup = btn.closest('.btn-group');
+    
+    btn.prop('disabled', true).html('<i class="fas fa-spinner fa-spin"></i>');
+    btnGroup.find('.accept-match-btn').prop('disabled', true);
+    
+    // Find the match request ID
+    $.ajax({
+        url: '{% url "get_match_requests" %}',
+        method: 'GET',
+        success: function(response) {
+            const matchRequest = response.requests.find(r => r.sender_id === senderId);
+            if (matchRequest) {
+                // Reject the match
+                $.ajax({
+                    url: '{% url "reject_match_request" %}',
+                    method: 'POST',
+                    headers: {
+                        'X-CSRFToken': '{{ csrf_token }}'
+                    },
+                    data: {
+                        'match_id': matchRequest.id
+                    },
+                    success: function(response) {
+                        showToast('Info', 'Match request rejected', 'info');
+                        // Replace buttons with status message
+                        btnGroup.html('<span class="badge bg-danger"><i class="fas fa-times me-1"></i>Rejected</span>');
+                        // Fade out after 2 seconds
+                        setTimeout(function() {
+                            btn.closest('.list-group-item').fadeOut(300, function() {
+                                $(this).remove();
+                                // Reload if no notifications left
+                                if ($('.list-group-item').length === 0) {
+                                    location.reload();
+                                }
+                            });
+                        }, 2000);
+                    },
+                    error: function(xhr) {
+                        showToast('Error', 'Failed to reject request', 'danger');
+                        btn.prop('disabled', false).html('<i class="fas fa-times me-1"></i>Reject');
+                        btnGroup.find('.accept-match-btn').prop('disabled', false);
+                    }
+                });
+            } else {
+                showToast('Error', 'Match request not found', 'danger');
+                btn.prop('disabled', false).html('<i class="fas fa-times me-1"></i>Reject');
+                btnGroup.find('.accept-match-btn').prop('disabled', false);
+            }
+        },
+        error: function() {
+            showToast('Error', 'Failed to load match requests', 'danger');
+            btn.prop('disabled', false).html('<i class="fas fa-times me-1"></i>Reject');
+            btnGroup.find('.accept-match-btn').prop('disabled', false);
+        }
+    });
+});
+
+function showToast(title, message, type) {
+    const toastId = 'toast-' + Date.now();
+    const toastHtml = `
+    <div class="position-fixed bottom-0 end-0 p-3" style="z-index: 11">
+        <div id="${toastId}" class="toast" role="alert" aria-live="assertive" aria-atomic="true">
+            <div class="toast-header bg-${type} text-white">
+                <strong class="me-auto">${title}</strong>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="toast"></button>
+            </div>
+            <div class="toast-body">
+                ${message}
+            </div>
+        </div>
+    </div>`;
+    
+    $('body').append(toastHtml);
+    const toastElement = document.getElementById(toastId);
+    const toast = new bootstrap.Toast(toastElement, { autohide: true, delay: 3000 });
+    toast.show();
+    
+    $(toastElement).on('hidden.bs.toast', function() {
+        $(this).closest('.position-fixed').remove();
+    });
+}
+</script>
+
+<style>
+.notification-icon {
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #f8f9fa;
+    border-radius: 50%;
+    font-size: 1.2rem;
+}
+
+.list-group-item {
+    transition: all 0.3s ease;
+}
+
+.list-group-item:hover {
+    background-color: #f8f9fa !important;
+}
+</style>
+{% endblock %}

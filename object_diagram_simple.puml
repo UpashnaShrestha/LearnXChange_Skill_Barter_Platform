@@ -1,0 +1,64 @@
+@startuml Simple_Object_Diagram
+
+title Skill Barter Platform - Simplified Object Diagram\nScenario: User Profile with Skills
+
+' User Object
+object "user1 : User" as user1 {
+  id = 1
+  username = "alice_smith"
+  email = "alice@example.com"
+  first_name = "Alice"
+  last_name = "Smith"
+}
+
+' UserProfile Object
+object "profile1 : UserProfile" as profile1 {
+  id = 1
+  user_id = 1
+  bio = "Web developer passionate about coding"
+  location = "Kathmandu, Nepal"
+  latitude = 27.7172
+  longitude = 85.3240
+}
+
+' Skills to Learn
+object "skill1 : Skill" as skill1 {
+  id = 1
+  name = "Python"
+  category = "Programming"
+}
+
+object "skill2 : Skill" as skill2 {
+  id = 2
+  name = "Machine Learning"
+  category = "Programming"
+}
+
+' Skills to Teach
+object "skill3 : Skill" as skill3 {
+  id = 3
+  name = "Web Development"
+  category = "Programming"
+}
+
+object "skill4 : Skill" as skill4 {
+  id = 4
+  name = "JavaScript"
+  category = "Programming"
+}
+
+' Relationships
+user1 -- profile1 : "1:1"
+
+profile1 -- skill1 : "wants to learn"
+profile1 -- skill2 : "wants to learn"
+profile1 -- skill3 : "can teach"
+profile1 -- skill4 : "can teach"
+
+note right of profile1
+  UserProfile has many-to-many
+  relationships with Skills for
+  both learning and teaching
+end note
+
+@enduml

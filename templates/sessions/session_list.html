@@ -1,0 +1,193 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}My Learning Sessions - Skill Barter{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <h2><i class="fas fa-list me-2"></i>My Learning Sessions</h2>
+            <p class="text-muted">View and manage all your scheduled sessions</p>
+        </div>
+        <div class="col-md-4 text-end">
+            <a href="{% url 'session_calendar' %}" class="btn btn-outline-primary me-2">
+                <i class="fas fa-calendar me-1"></i>Calendar View
+            </a>
+            <a href="{% url 'session_create' %}" class="btn btn-gradient">
+                <i class="fas fa-plus-circle me-1"></i>New Session
+            </a>
+        </div>
+    </div>
+
+    <!-- Filter Tabs -->
+    <ul class="nav nav-pills mb-4">
+        <li class="nav-item">
+            <a class="nav-link {% if status_filter == 'all' %}active{% endif %}" 
+               href="?status=all">
+                All Sessions
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link {% if status_filter == 'upcoming' %}active{% endif %}" 
+               href="?status=upcoming">
+                <i class="fas fa-clock me-1"></i>Upcoming
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link {% if status_filter == 'completed' %}active{% endif %}" 
+               href="?status=completed">
+                <i class="fas fa-check-circle me-1"></i>Completed
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link {% if status_filter == 'cancelled' %}active{% endif %}" 
+               href="?status=cancelled">
+                <i class="fas fa-times-circle me-1"></i>Cancelled
+            </a>
+        </li>
+    </ul>
+
+    <!-- Sessions List -->
+    {% if page_obj %}
+        <div class="row">
+            {% for session in page_obj %}
+            <div class="col-md-6 mb-4">
+                <div class="session-card">
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <h5 class="mb-0">{{ session.topic }}</h5>
+                        <span class="badge {% if session.status == 'upcoming' %}bg-success{% elif session.status == 'completed' %}bg-primary{% else %}bg-danger{% endif %}">
+                            {{ session.get_status_display }}
+                        </span>
+                    </div>
+                    
+                    {% if session.description %}
+                    <p class="text-muted small mb-3">{{ session.description|truncatewords:20 }}</p>
+                    {% endif %}
+                    
+                    <div class="session-info mb-3">
+                        <div class="info-item">
+                            <i class="fas fa-user text-primary"></i>
+                            <span>with {% if user == session.creator %}{{ session.participant.username }}{% else %}{{ session.creator.username }}{% endif %}</span>
+                        </div>
+                        <div class="info-item">
+                            <i class="fas fa-calendar text-primary"></i>
+                            <span>{{ session.date|date:"M d, Y" }}</span>
+                        </div>
+                        <div class="info-item">
+                            <i class="fas fa-clock text-primary"></i>
+                            <span>{{ session.start_time|time:"g:i A" }} - {{ session.end_time|time:"g:i A" }}</span>
+                        </div>
+                    </div>
+                    
+                    <div class="d-flex gap-2">
+                        <a href="{% url 'session_detail' session.pk %}" class="btn btn-sm btn-outline-primary">
+                            <i class="fas fa-eye me-1"></i>View Details
+                        </a>
+                        
+                        {% if session.status == 'upcoming' %}
+                            {% if user == session.creator %}
+                                <a href="{% url 'session_update' session.pk %}" class="btn btn-sm btn-outline-secondary">
+                                    <i class="fas fa-edit me-1"></i>Edit
+                                </a>
+                            {% endif %}
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- Pagination -->
+        {% if page_obj.has_other_pages %}
+        <nav aria-label="Session pagination">
+            <ul class="pagination justify-content-center">
+                {% if page_obj.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.previous_page_number }}&status={{ status_filter }}">
+                            Previous
+                        </a>
+                    </li>
+                {% endif %}
+                
+                {% for num in page_obj.paginator.page_range %}
+                    {% if page_obj.number == num %}
+                        <li class="page-item active">
+                            <span class="page-link">{{ num }}</span>
+                        </li>
+                    {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ num }}&status={{ status_filter }}">{{ num }}</a>
+                        </li>
+                    {% endif %}
+                {% endfor %}
+                
+                {% if page_obj.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.next_page_number }}&status={{ status_filter }}">
+                            Next
+                        </a>
+                    </li>
+                {% endif %}
+            </ul>
+        </nav>
+        {% endif %}
+    {% else %}
+        <div class="text-center py-5">
+            <i class="fas fa-calendar-times fa-4x text-muted mb-3"></i>
+            <h4>No sessions found</h4>
+            <p class="text-muted">Start by scheduling your first learning session!</p>
+            <a href="{% url 'session_create' %}" class="btn btn-gradient mt-3">
+                <i class="fas fa-plus-circle me-1"></i>Schedule Session
+            </a>
+        </div>
+    {% endif %}
+</div>
+
+<style>
+.btn-gradient {
+    background: linear-gradient(135deg, #f97316 0%, #f59e0b 100%);
+    border: none;
+    color: white;
+    font-weight: 600;
+}
+
+.btn-gradient:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(249, 115, 22, 0.4);
+    color: white;
+}
+
+.session-card {
+    background: white;
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    transition: all 0.3s;
+    border-left: 4px solid #667eea;
+}
+
+.session-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+}
+
+.session-info {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.info-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 14px;
+}
+
+.info-item i {
+    width: 20px;
+}
+</style>
+{% endblock %}

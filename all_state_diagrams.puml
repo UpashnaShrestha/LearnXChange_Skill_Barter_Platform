@@ -1,0 +1,117 @@
+@startuml All_State_Diagrams
+
+title Skill Barter Platform - Complete State Diagrams
+
+'==============================================================================
+' 1. MATCH REQUEST LIFECYCLE
+'==============================================================================
+
+state "Match Request States" as MatchStates {
+  [*] --> Initial
+  Initial --> Pending : Send request
+  Pending --> Accepted : Accept
+  Pending --> Rejected : Reject
+  Pending --> Cancelled : Cancel
+  Accepted --> ActiveMatching : Create follows
+  Rejected --> [*]
+  Cancelled --> [*]
+}
+
+'==============================================================================
+' 2. MESSAGE STATUS LIFECYCLE
+'==============================================================================
+
+state "Message States" as MessageStates {
+  [*] --> Created
+  Created --> Sent
+  Sent --> Delivered
+  Delivered --> Read : Open conversation
+  Read --> Edited : Edit message
+  Read --> Deleted : Delete message
+  Read --> Active : No action
+  Edited --> Active
+  Deleted --> [*]
+}
+
+'==============================================================================
+' 3. SKILL REQUEST WORKFLOW
+'==============================================================================
+
+state "Skill Request States" as SkillReqStates {
+  [*] --> Submitted
+  Submitted --> Pending
+  Pending --> UnderReview : Admin reviews
+  UnderReview --> Approved : Valid
+  UnderReview --> Rejected : Invalid
+  Approved --> SkillCreated : Create skill
+  SkillCreated --> [*]
+  Rejected --> [*]
+}
+
+'==============================================================================
+' 4. NOTIFICATION LIFECYCLE
+'==============================================================================
+
+state "Notification States" as NotifStates {
+  [*] --> Created
+  Created --> Unread
+  Unread --> Displayed : View list
+  Displayed --> Read : Click
+  Unread --> AutoRead : Visit content
+  Displayed --> AutoRead
+  Read --> Archived : After 30 days
+  AutoRead --> Archived
+  Archived --> [*]
+}
+
+'==============================================================================
+' 5. USER ACCOUNT LIFECYCLE
+'==============================================================================
+
+state "User Account States" as UserStates {
+  [*] --> Registered
+  Registered --> ProfileIncomplete
+  ProfileIncomplete --> ProfileComplete : Add skills
+  ProfileComplete --> Active
+  Active --> Exploring
+  Exploring --> MatchRequested
+  MatchRequested --> Matched
+  Matched --> Messaging
+  Messaging --> Active
+  Active --> Inactive : 90 days
+  Inactive --> Active : Login
+  Active --> Suspended : Violation
+  Suspended --> Active : Reinstate
+  Suspended --> Deleted
+  Active --> Deleted
+  Deleted --> [*]
+}
+
+'==============================================================================
+
+note right of MatchStates
+  Tracks the lifecycle of
+  match requests between users
+end note
+
+note right of MessageStates
+  Tracks message status from
+  creation to deletion
+end note
+
+note right of SkillReqStates
+  Admin approval workflow
+  for new skill requests
+end note
+
+note right of NotifStates
+  Notification read status
+  and auto-cleanup
+end note
+
+note right of UserStates
+  Complete user journey
+  from registration to deletion
+end note
+
+@enduml

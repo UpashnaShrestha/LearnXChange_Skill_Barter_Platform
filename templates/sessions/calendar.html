@@ -1,0 +1,419 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Learning Sessions Calendar - Skill Barter{% endblock %}
+
+{% block content %}
+<!-- FullCalendar CSS -->
+<link href='https://cdn.jsdelivr.net/npm/fullcalendar@6.1.10/index.global.min.css' rel='stylesheet' />
+
+<div class="container py-5">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <h2><i class="fas fa-calendar-alt me-2"></i>Learning Sessions Calendar</h2>
+            <p class="text-muted">Schedule and manage your learning sessions with matched users</p>
+        </div>
+        <div class="col-md-4 text-end">
+            <a href="{% url 'session_create' %}" class="btn btn-gradient btn-lg">
+                <i class="fas fa-plus-circle me-2"></i>Schedule New Session
+            </a>
+        </div>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="stat-card stat-card-total">
+                <div class="stat-icon">
+                    <i class="fas fa-calendar-check"></i>
+                </div>
+                <div class="stat-content">
+                    <h3>{{ total_sessions }}</h3>
+                    <p>Total Sessions</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="stat-card stat-card-upcoming">
+                <div class="stat-icon">
+                    <i class="fas fa-clock"></i>
+                </div>
+                <div class="stat-content">
+                    <h3>{{ upcoming_count }}</h3>
+                    <p>Upcoming</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="stat-card stat-card-completed">
+                <div class="stat-icon">
+                    <i class="fas fa-check-circle"></i>
+                </div>
+                <div class="stat-content">
+                    <h3>{{ completed_count }}</h3>
+                    <p>Completed</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Calendar and Upcoming Sessions -->
+    <div class="row">
+        <!-- Calendar -->
+        <div class="col-lg-8">
+            <div class="card shadow-sm">
+                <div class="card-header bg-gradient text-white">
+                    <h5 class="mb-0"><i class="fas fa-calendar me-2"></i>Calendar View</h5>
+                </div>
+                <div class="card-body">
+                    <div id="calendar"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Upcoming Sessions Sidebar -->
+        <div class="col-lg-4">
+            <div class="card shadow-sm">
+                <div class="card-header bg-gradient text-white">
+                    <h5 class="mb-0"><i class="fas fa-list me-2"></i>Upcoming Sessions</h5>
+                </div>
+                <div class="card-body">
+                    {% if upcoming_sessions %}
+                        {% for session in upcoming_sessions %}
+                        <div class="upcoming-session-card mb-3" data-session-id="{{ session.pk }}">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <h6 class="mb-0">{{ session.topic }}</h6>
+                                <span class="badge bg-success">Upcoming</span>
+                            </div>
+                            <p class="text-muted small mb-2">
+                                <i class="fas fa-user me-1"></i>
+                                with {% if user == session.creator %}{{ session.participant.username }}{% else %}{{ session.creator.username }}{% endif %}
+                            </p>
+                            <p class="text-muted small mb-2">
+                                <i class="fas fa-calendar me-1"></i>
+                                {{ session.date|date:"M d, Y" }}
+                            </p>
+                            <p class="text-muted small mb-2">
+                                <i class="fas fa-clock me-1"></i>
+                                {{ session.start_time|time:"g:i A" }} - {{ session.end_time|time:"g:i A" }}
+                            </p>
+                            <div class="d-flex gap-2">
+                                <a href="{% url 'session_join_video' session.pk %}" 
+                                   class="btn btn-sm btn-video video-call-btn d-none"
+                                   data-session-id="{{ session.pk }}">
+                                    <i class="fas fa-video me-1"></i>Join Call
+                                </a>
+                                <a href="{% url 'session_detail' session.pk %}" class="btn btn-sm btn-outline-primary">
+                                    View Details
+                                </a>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="text-center py-4">
+                            <i class="fas fa-calendar-times fa-3x text-muted mb-3"></i>
+                            <p class="text-muted">No upcoming sessions</p>
+                            <a href="{% url 'session_create' %}" class="btn btn-sm btn-primary">
+                                Schedule One Now
+                            </a>
+                        </div>
+                    {% endif %}
+                    
+                    <div class="mt-3">
+                        <a href="{% url 'session_list' %}" class="btn btn-sm btn-outline-secondary w-100">
+                            <i class="fas fa-list me-1"></i>View All Sessions
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- FullCalendar JS -->
+<script src='https://cdn.jsdelivr.net/npm/fullcalendar@6.1.10/index.global.min.js'></script>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    var calendarEl = document.getElementById('calendar');
+    
+    // Function to filter out past events
+    function filterPastEvents(fetchInfo, successCallback, failureCallback) {
+        fetch('{% url "session_events_json" %}')
+            .then(response => response.json())
+            .then(function(events) {
+                // Filter out past events
+                const now = new Date();
+                const upcomingEvents = events.filter(event => {
+                    const eventEnd = new Date(event.end);
+                    return eventEnd > now;  // Only keep events that haven't ended yet
+                });
+                successCallback(upcomingEvents);
+            })
+            .catch(error => {
+                console.error('Error fetching events:', error);
+                failureCallback(error);
+            });
+    }
+
+    var calendar = new FullCalendar.Calendar(calendarEl, {
+        initialView: 'dayGridMonth',
+        headerToolbar: {
+            left: 'prev,next today',
+            center: 'title',
+            right: 'dayGridMonth,timeGridWeek,listWeek'
+        },
+        events: filterPastEvents,
+        eventClick: function(info) {
+            window.location.href = '/sessions/' + info.event.id + '/';
+        },
+        eventTimeFormat: {
+            hour: '2-digit',
+            minute: '2-digit',
+            meridiem: 'short'
+        },
+        eventDisplay: 'block',
+        dayMaxEvents: 3, // Show up to 3 events per day before "+ more"
+        dayMaxEventRows: 3, // Show up to 3 rows of events
+        eventDidMount: function(info) {
+            // Add custom class based on status
+            const status = info.event.extendedProps.status;
+            if (status === 'completed') {
+                info.el.classList.add('session-completed');
+            } else if (status === 'cancelled') {
+                info.el.classList.add('session-cancelled');
+            } else {
+                info.el.classList.add('session-upcoming');
+            }
+        },
+        eventContent: function(arg) {
+            // Custom event content to show time and type
+            const timeHtml = `<div class="fc-event-time">${arg.timeText}</div>`;
+            const titleHtml = `<div class="fc-event-title">${arg.event.title}</div>`;
+            const typeHtml = arg.event.extendedProps.type ? 
+                `<div class="fc-event-type">${arg.event.extendedProps.type}</div>` : '';
+            
+            return { 
+                html: `${timeHtml}${titleHtml}${typeHtml}`,
+                backgroundColor: 'transparent', // Let CSS handle the colors
+                borderColor: 'transparent'     // Let CSS handle the colors
+            };
+        },
+        height: 'auto',
+        themeSystem: 'bootstrap5',
+        dayCellClassNames: function(arg) {
+            // Add class to today's cell
+            const today = new Date();
+            const cellDate = arg.date;
+            if (cellDate.getDate() === today.getDate() && 
+                cellDate.getMonth() === today.getMonth() && 
+                cellDate.getFullYear() === today.getFullYear()) {
+                return ['fc-today-cell'];
+            }
+            return [];
+        }
+    });
+    
+    calendar.render();
+});
+</script>
+
+<style>
+/* Calendar Event Styling */
+.fc-event {
+    border: none !important;
+    margin: 2px 1px !important;
+    padding: 4px 6px !important;
+    border-radius: 4px !important;
+    font-size: 0.85em !important;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+/* Status-based colors */
+.session-upcoming {
+    background-color: #4e73df !important;
+    border-left: 3px solid #2e59d9 !important;
+}
+
+.session-completed {
+    background-color: #1cc88a !important;
+    border-left: 3px solid #17a673 !important;
+}
+
+.session-cancelled {
+    background-color: #e74a3b !important;
+    border-left: 3px solid #be2617 !important;
+}
+
+/* Event content styling */
+.fc-event-time {
+    font-weight: bold;
+    font-size: 0.9em;
+    margin-bottom: 2px;
+}
+
+.fc-event-title {
+    white-space: normal !important;
+    line-height: 1.2;
+    margin: 2px 0;
+}
+
+.fc-event-type {
+    font-size: 0.8em;
+    opacity: 0.9;
+    font-style: italic;
+}
+
+/* Today's date highlight */
+.fc-today-cell {
+    background-color: #f8f9fc !important;
+}
+
+.fc-day-today {
+    background-color: #f0f4f8 !important;
+}
+
+/* Calendar header */
+.fc-toolbar-title {
+    font-size: 1.5rem !important;
+    font-weight: 600;
+}
+
+.bg-gradient {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+
+.btn-gradient {
+    background: linear-gradient(135deg, #f97316 0%, #f59e0b 100%);
+    border: none;
+    color: white;
+    font-weight: 600;
+}
+
+.btn-gradient:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(249, 115, 22, 0.4);
+    color: white;
+}
+
+.stat-card {
+    background: white;
+    border-radius: 12px;
+    padding: 20px;
+    display: flex;
+    align-items: center;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    transition: all 0.3s;
+}
+
+.stat-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+}
+
+.stat-icon {
+    width: 60px;
+    height: 60px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    color: white;
+    margin-right: 15px;
+}
+
+.stat-card-total .stat-icon {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+
+.stat-card-upcoming .stat-icon {
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+}
+
+.stat-card-completed .stat-icon {
+    background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+}
+
+.stat-content h3 {
+    font-size: 32px;
+    font-weight: bold;
+    margin: 0;
+    color: #1f2937;
+}
+
+.stat-content p {
+    margin: 0;
+    color: #6b7280;
+    font-size: 14px;
+}
+
+.upcoming-session-card {
+    background: #f9fafb;
+    border-left: 4px solid #667eea;
+    padding: 15px;
+    border-radius: 8px;
+    transition: all 0.3s;
+}
+
+.upcoming-session-card:hover {
+    background: #f3f4f6;
+    transform: translateX(5px);
+}
+
+#calendar {
+    max-width: 100%;
+}
+
+.fc-event {
+    cursor: pointer;
+}
+
+.btn-video {
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    color: white;
+    border: none;
+    font-weight: 600;
+}
+
+.btn-video:hover {
+    background: linear-gradient(135deg, #059669 0%, #047857 100%);
+    color: white;
+    transform: translateY(-2px);
+    box-shadow: 0 2px 8px rgba(16, 185, 129, 0.4);
+}
+</style>
+
+<script>
+// Check video call availability for all upcoming sessions
+function checkAllVideoCallStatus() {
+    const sessionCards = document.querySelectorAll('.upcoming-session-card[data-session-id]');
+    
+    sessionCards.forEach(card => {
+        const sessionId = card.dataset.sessionId;
+        const videoBtn = card.querySelector('.video-call-btn');
+        
+        if (!videoBtn) return;
+        
+        fetch(`/api/sessions/${sessionId}/video-status/`)
+            .then(response => response.json())
+            .then(data => {
+                if (data.can_join) {
+                    videoBtn.classList.remove('d-none');
+                } else {
+                    videoBtn.classList.add('d-none');
+                }
+            })
+            .catch(error => console.error('Error checking video status:', error));
+    });
+}
+
+// Check on page load and every 30 seconds
+document.addEventListener('DOMContentLoaded', () => {
+    checkAllVideoCallStatus();
+    setInterval(checkAllVideoCallStatus, 30000);
+});
+</script>
+{% endblock %}

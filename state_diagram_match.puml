@@ -1,0 +1,45 @@
+@startuml Match_Request_State_Diagram
+
+title Skill Barter Platform - Match Request Lifecycle
+
+[*] --> Initial
+
+Initial --> Pending : User sends\nmatch request
+
+Pending --> Accepted : Receiver\naccepts request
+Pending --> Rejected : Receiver\nrejects request
+Pending --> Cancelled : Sender\ncancels request
+
+Accepted --> ActiveMatching : Create mutual\nfollows
+
+ActiveMatching --> Messaging : Users can\nexchange messages
+
+Rejected --> [*] : Can send new\nrequest after\n30 days
+
+Cancelled --> [*]
+
+note right of Pending
+  Status: "pending"
+  Waiting for receiver
+  to respond
+end note
+
+note right of Accepted
+  Status: "accepted"
+  Match confirmed
+  Mutual follows created
+end note
+
+note right of Rejected
+  Status: "rejected"
+  Request declined
+  No further action
+end note
+
+note right of ActiveMatching
+  Users are now matched
+  Can message each other
+  Can view profiles
+end note
+
+@enduml

@@ -1,0 +1,356 @@
+@startuml Refined_State_Diagrams
+
+title Skill Barter Platform - Refined State Diagrams
+
+'==============================================================================
+' 1. USER ACCOUNT LIFECYCLE (Refined)
+'==============================================================================
+
+state "User Account Lifecycle" as UserLifecycle {
+  [*] --> Registered
+  
+  Registered --> ProfileIncomplete : Account created
+  
+  ProfileIncomplete --> ProfileComplete : Add skills & bio
+  
+  ProfileComplete --> Active : Profile validated
+  
+  Active --> Exploring : Browse users
+  Active --> ViewingProfile : View own profile
+  Active --> EditingProfile : Edit profile
+  
+  Exploring --> ViewingOtherProfile : Select user
+  ViewingOtherProfile --> Exploring : Back
+  ViewingOtherProfile --> SendingRequest : Send match request
+  
+  SendingRequest --> PendingMatch : Request sent
+  PendingMatch --> Exploring : Request rejected/cancelled
+  PendingMatch --> Matched : Request accepted
+  
+  Matched --> ViewingMatches : View matches list
+  ViewingMatches --> Active : Back
+  ViewingMatches --> OpeningChat : Select match
+  
+  OpeningChat --> Messaging : Chat opened
+  Messaging --> Active : Close chat
+  Messaging --> SendingMessage : Type & send
+  Messaging --> EditingMessage : Edit message
+  Messaging --> DeletingMessage : Delete message
+  
+  SendingMessage --> Messaging : Message sent
+  EditingMessage --> Messaging : Message updated
+  DeletingMessage --> Messaging : Message removed
+  
+  ViewingProfile --> Active : Back
+  EditingProfile --> Active : Save changes
+  
+  Active --> Inactive : 90 days no activity
+  Inactive --> Active : User logs in
+  
+  Active --> Suspended : Policy violation
+  Suspended --> Active : Admin reinstates
+  Suspended --> Deleted : Admin deletes
+  
+  Active --> Deleted : User deletes account
+  Deleted --> [*]
+}
+
+'==============================================================================
+' 2. ADMIN WORKFLOW (Refined)
+'==============================================================================
+
+state "Admin Workflow" as AdminWorkflow {
+  [*] --> Authenticated
+  
+  Authenticated --> DashboardView : Load dashboard
+  
+  DashboardView --> UserManagement : Select users
+  DashboardView --> SkillManagement : Select skills
+  DashboardView --> ReportManagement : Select reports
+  DashboardView --> AdManagement : Select ads
+  DashboardView --> Analytics : View analytics
+  
+  state "User Management" as UserManagement {
+    [*] --> UserList
+    UserList --> UserDetail : Select user
+    UserDetail --> UserList : Back
+    
+    UserDetail --> SuspendUser : Suspend
+    UserDetail --> DeleteUser : Delete
+    UserDetail --> ActivateUser : Activate
+    UserDetail --> ViewUserActivity : View activity
+    
+    SuspendUser --> UserList : Confirmed
+    DeleteUser --> UserList : Confirmed
+    ActivateUser --> UserList : Confirmed
+    ViewUserActivity --> UserDetail : Back
+  }
+  
+  state "Skill Management" as SkillManagement {
+    [*] --> SkillDashboard
+    SkillDashboard --> PendingRequests : View pending
+    SkillDashboard --> AllSkills : View all skills
+    
+    PendingRequests --> ReviewRequest : Select request
+    ReviewRequest --> ApproveSkill : Approve
+    ReviewRequest --> RejectSkill : Reject
+    ReviewRequest --> PendingRequests : Back
+    
+    ApproveSkill --> PendingRequests : Skill created
+    RejectSkill --> PendingRequests : Request rejected
+    
+    AllSkills --> EditSkill : Select skill
+    EditSkill --> UpdateSkill : Save changes
+    EditSkill --> RemoveSkill : Delete
+    UpdateSkill --> AllSkills : Updated
+    RemoveSkill --> AllSkills : Deleted
+    AllSkills --> SkillDashboard : Back
+  }
+  
+  state "Report Management" as ReportManagement {
+    [*] --> ReportList
+    ReportList --> ReportDetail : Select report
+    ReportDetail --> InvestigateReport : Investigate
+    
+    InvestigateReport --> TakeAction : Violation found
+    InvestigateReport --> DismissReport : No violation
+    
+    TakeAction --> SuspendReportedUser : Suspend user
+    TakeAction --> DeleteContent : Delete content
+    TakeAction --> WarnUser : Send warning
+    
+    SuspendReportedUser --> ReportList : Action completed
+    DeleteContent --> ReportList : Action completed
+    WarnUser --> ReportList : Action completed
+    DismissReport --> ReportList : Report dismissed
+    
+    ReportDetail --> ReportList : Back
+  }
+  
+  state "Ad Management" as AdManagement {
+    [*] --> AdList
+    AdList --> CreateAd : New ad
+    AdList --> EditAd : Edit existing
+    AdList --> ViewAdStats : View statistics
+    
+    CreateAd --> ConfigureAd : Set parameters
+    ConfigureAd --> UploadAdAssets : Upload images
+    UploadAdAssets --> PreviewAd : Preview
+    PreviewAd --> PublishAd : Publish
+    PreviewAd --> ConfigureAd : Edit
+    PublishAd --> AdList : Ad published
+    
+    EditAd --> ConfigureAd : Modify
+    ViewAdStats --> AdList : Back
+    
+    AdList --> DeactivateAd : Deactivate
+    DeactivateAd --> AdList : Ad deactivated
+  }
+  
+  state "Analytics" as Analytics {
+    [*] --> AnalyticsDashboard
+    AnalyticsDashboard --> UserStats : User metrics
+    AnalyticsDashboard --> MatchStats : Match metrics
+    AnalyticsDashboard --> ActivityStats : Activity metrics
+    
+    UserStats --> AnalyticsDashboard : Back
+    MatchStats --> AnalyticsDashboard : Back
+    ActivityStats --> AnalyticsDashboard : Back
+  }
+  
+  UserManagement --> DashboardView : Back
+  SkillManagement --> DashboardView : Back
+  ReportManagement --> DashboardView : Back
+  AdManagement --> DashboardView : Back
+  Analytics --> DashboardView : Back
+  
+  DashboardView --> [*] : Logout
+}
+
+'==============================================================================
+' 3. MATCH REQUEST LIFECYCLE (Refined)
+'==============================================================================
+
+state "Match Request Lifecycle" as MatchRequest {
+  [*] --> Initial
+  
+  Initial --> Creating : User initiates
+  Creating --> Validating : Check eligibility
+  
+  Validating --> Pending : Valid request
+  Validating --> Failed : Invalid (already matched/blocked)
+  
+  Failed --> [*]
+  
+  Pending --> Notifying : Notify recipient
+  Notifying --> AwaitingResponse : Notification sent
+  
+  AwaitingResponse --> Accepted : Recipient accepts
+  AwaitingResponse --> Rejected : Recipient rejects
+  AwaitingResponse --> Cancelled : Sender cancels
+  AwaitingResponse --> Expired : 30 days timeout
+  
+  Accepted --> CreatingFollow : Create mutual follows
+  CreatingFollow --> CreatingConversation : Create chat
+  CreatingConversation --> ActiveMatch : Match complete
+  
+  ActiveMatch --> Archived : User archives
+  ActiveMatch --> Unfollowed : User unfollows
+  
+  Rejected --> [*]
+  Cancelled --> [*]
+  Expired --> [*]
+  Archived --> [*]
+  Unfollowed --> [*]
+}
+
+'==============================================================================
+' 4. MESSAGE LIFECYCLE (Refined)
+'==============================================================================
+
+state "Message Lifecycle" as MessageLife {
+  [*] --> Composing
+  
+  Composing --> Validating : User sends
+  
+  Validating --> Sent : Valid message
+  Validating --> Error : Invalid (empty/too long)
+  
+  Error --> Composing : Retry
+  
+  Sent --> Delivered : Stored in DB
+  
+  Delivered --> Unread : Waiting
+  
+  Unread --> Read : Recipient opens chat
+  
+  Read --> Active : No action
+  
+  Active --> BeingEdited : Sender edits
+  Active --> BeingDeleted : Sender deletes
+  
+  BeingEdited --> Edited : Save changes
+  Edited --> Active : Updated
+  
+  BeingDeleted --> SoftDeleted : Mark deleted
+  SoftDeleted --> [*]
+  
+  Active --> Archived : After 90 days
+  Archived --> [*]
+}
+
+'==============================================================================
+' 5. NOTIFICATION LIFECYCLE (Refined)
+'==============================================================================
+
+state "Notification Lifecycle" as NotificationLife {
+  [*] --> Triggered
+  
+  Triggered --> Creating : Event occurs
+  
+  Creating --> Queued : Notification created
+  
+  Queued --> Sending : Process queue
+  
+  Sending --> Delivered : Sent to user
+  
+  Delivered --> Unread : Waiting
+  
+  Unread --> Displayed : User views list
+  
+  Displayed --> Read : User clicks
+  Displayed --> AutoRead : User visits content directly
+  Unread --> AutoRead : User visits content
+  
+  Read --> Acknowledged : User aware
+  AutoRead --> Acknowledged : User aware
+  
+  Acknowledged --> Active : Remains in list
+  
+  Active --> Archived : After 30 days
+  Active --> Dismissed : User dismisses
+  
+  Archived --> [*]
+  Dismissed --> [*]
+}
+
+'==============================================================================
+' 6. SKILL REQUEST WORKFLOW (Refined)
+'==============================================================================
+
+state "Skill Request Workflow" as SkillRequestFlow {
+  [*] --> Initiated
+  
+  Initiated --> Composing : User starts request
+  
+  Composing --> Submitting : User submits
+  
+  Submitting --> Validating : Check format
+  
+  Validating --> Submitted : Valid
+  Validating --> Invalid : Invalid format
+  
+  Invalid --> Composing : Fix errors
+  
+  Submitted --> Pending : Awaiting review
+  
+  Pending --> UnderReview : Admin opens
+  
+  UnderReview --> Checking : Admin investigates
+  
+  Checking --> Approved : Skill is valid
+  Checking --> Rejected : Duplicate/inappropriate
+  Checking --> NeedsInfo : Requires clarification
+  
+  NeedsInfo --> Pending : Admin requests info
+  Pending --> UnderReview : User provides info
+  
+  Approved --> CreatingSkill : Add to database
+  CreatingSkill --> SkillCreated : Skill available
+  CreatingSkill --> NotifyUser : Notify requester
+  
+  NotifyUser --> SkillCreated : Notification sent
+  
+  Rejected --> NotifyRejection : Notify requester
+  NotifyRejection --> RequestRejected : Notification sent
+  
+  SkillCreated --> [*]
+  RequestRejected --> [*]
+}
+
+'==============================================================================
+
+note right of UserLifecycle
+  Complete user journey from
+  registration to account deletion
+  with all interaction states
+end note
+
+note right of AdminWorkflow
+  Comprehensive admin operations
+  including user, skill, report,
+  and ad management
+end note
+
+note right of MatchRequest
+  Detailed match request flow
+  with validation, notifications,
+  and follow creation
+end note
+
+note right of MessageLife
+  Message states from composition
+  to archival with edit/delete
+end note
+
+note right of NotificationLife
+  Notification delivery and
+  auto-read functionality
+end note
+
+note right of SkillRequestFlow
+  Admin approval workflow
+  with validation and feedback
+end note
+
+@enduml

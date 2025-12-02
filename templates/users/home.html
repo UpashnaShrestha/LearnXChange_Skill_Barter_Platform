@@ -5,35 +5,45 @@
 {% block content %}
 <div class="container-fluid p-0">
     <!-- Hero Section -->
-    <section class="hero-section">
-        <div class="container">
-            <div class="row align-items-center min-vh-75">
-                <div class="col-lg-6">
-                    <div class="hero-content">
-                        <h1 class="hero-title">
+    <section class="hero-section position-relative overflow-hidden" style="margin-top: -20px;">
+        <div class="hero-background"></div>
+        <div class="container-fluid px-4 position-relative" style="z-index: 2; max-width: 100%;">
+            <div class="row align-items-center py-5" style="min-height: 85vh;">
+                <div class="col-lg-6 mb-5 mb-lg-0">
+                    <div class="hero-content animate-fade-in">
+                        <span class="badge bg-primary-subtle text-primary mb-3 px-3 py-2">
+                            <i class="fas fa-star me-2"></i>Welcome to Skill Barter
+                        </span>
+                        <h1 class="hero-title display-3 fw-bold mb-4">
                             Exchange Skills,<br>
-                            <span class="text-primary">Build Connections</span>
+                            <span class="gradient-text">Build Connections</span>
                         </h1>
-                        <p class="hero-subtitle">
+                        <p class="hero-subtitle lead text-muted mb-4">
                             Connect with people who can teach you new skills while sharing your own expertise. 
                             Build meaningful relationships through knowledge exchange.
                         </p>
                         
                         {% if not user.is_authenticated %}
-                            <div class="hero-actions">
-                                <a href="{% url 'register' %}" class="btn btn-primary btn-lg me-3">
-                                    <i class="fas fa-user-plus me-2"></i>Get Started
+                            <div class="hero-actions d-flex flex-wrap gap-3">
+                                <a href="{% url 'register' %}" class="btn btn-primary btn-lg px-4 py-3 shadow-lg">
+                                    <i class="fas fa-user-plus me-2"></i>Get Started Free
                                 </a>
-                                <a href="{% url 'login' %}" class="btn btn-outline-primary btn-lg">
+                                <a href="{% url 'login' %}" class="btn btn-outline-primary btn-lg px-4 py-3">
                                     <i class="fas fa-sign-in-alt me-2"></i>Sign In
                                 </a>
                             </div>
+                            <div class="mt-4">
+                                <small class="text-muted">
+                                    <i class="fas fa-check-circle text-success me-2"></i>No credit card required
+                                    <i class="fas fa-check-circle text-success ms-3 me-2"></i>Free forever
+                                </small>
+                            </div>
                         {% else %}
-                            <div class="hero-actions">
-                                <a href="{% url 'explore' %}" class="btn btn-primary btn-lg me-3">
+                            <div class="hero-actions d-flex flex-wrap gap-3">
+                                <a href="{% url 'explore' %}" class="btn btn-primary btn-lg px-4 py-3 shadow-lg">
                                     <i class="fas fa-compass me-2"></i>Explore Users
                                 </a>
-                                <a href="{% url 'profile' %}" class="btn btn-outline-primary btn-lg">
+                                <a href="{% url 'profile' %}" class="btn btn-outline-primary btn-lg px-4 py-3">
                                     <i class="fas fa-user-edit me-2"></i>Update Profile
                                 </a>
                             </div>
@@ -42,42 +52,42 @@
                 </div>
                 
                 <div class="col-lg-6">
-                    <div class="hero-stats">
-                        <div class="row g-4">
-                            <div class="col-md-6">
-                                <div class="stat-card">
-                                    <div class="stat-icon">
-                                        <i class="fas fa-graduation-cap"></i>
+                    <div class="hero-illustration animate-float">
+                        <div class="row g-3">
+                            <div class="col-6">
+                                <div class="stat-card glass-effect p-4 text-center animate-slide-up" style="animation-delay: 0.1s;">
+                                    <div class="stat-icon mb-3">
+                                        <i class="fas fa-graduation-cap fa-2x text-primary"></i>
                                     </div>
-                                    <h3 class="stat-number">1000+</h3>
-                                    <p class="stat-label">Skills Available</p>
+                                    <h3 class="stat-number display-6 fw-bold mb-0">100+</h3>
+                                    <p class="stat-label text-muted mb-0">Skills Available</p>
                                 </div>
                             </div>
-                            <div class="col-md-6">
-                                <div class="stat-card">
-                                    <div class="stat-icon">
-                                        <i class="fas fa-users"></i>
+                            <div class="col-6">
+                                <div class="stat-card glass-effect p-4 text-center animate-slide-up" style="animation-delay: 0.2s;">
+                                    <div class="stat-icon mb-3">
+                                        <i class="fas fa-users fa-2x text-success"></i>
                                     </div>
-                                    <h3 class="stat-number">500+</h3>
-                                    <p class="stat-label">Active Users</p>
+                                    <h3 class="stat-number display-6 fw-bold mb-0">50+</h3>
+                                    <p class="stat-label text-muted mb-0">Active Users</p>
                                 </div>
                             </div>
-                            <div class="col-md-6">
-                                <div class="stat-card">
-                                    <div class="stat-icon">
-                                        <i class="fas fa-handshake"></i>
+                            <div class="col-6">
+                                <div class="stat-card glass-effect p-4 text-center animate-slide-up" style="animation-delay: 0.3s;">
+                                    <div class="stat-icon mb-3">
+                                        <i class="fas fa-handshake fa-2x text-warning"></i>
                                     </div>
-                                    <h3 class="stat-number">2000+</h3>
-                                    <p class="stat-label">Successful Exchanges</p>
+                                    <h3 class="stat-number display-6 fw-bold mb-0">200+</h3>
+                                    <p class="stat-label text-muted mb-0">Connections Made</p>
                                 </div>
                             </div>
-                            <div class="col-md-6">
-                                <div class="stat-card">
-                                    <div class="stat-icon">
-                                        <i class="fas fa-star"></i>
+                            <div class="col-6">
+                                <div class="stat-card glass-effect p-4 text-center animate-slide-up" style="animation-delay: 0.4s;">
+                                    <div class="stat-icon mb-3">
+                                        <i class="fas fa-star fa-2x text-info"></i>
                                     </div>
-                                    <h3 class="stat-number">4.9</h3>
-                                    <p class="stat-label">Average Rating</p>
+                                    <h3 class="stat-number display-6 fw-bold mb-0">4.9</h3>
+                                    <p class="stat-label text-muted mb-0">User Rating</p>
                                 </div>
                             </div>
                         </div>
@@ -87,80 +97,226 @@
         </div>
     </section>
     
+    <!-- Animated Banner Ad -->
+    <div class="container-fluid px-4 py-4">
+        {% include 'ads/animated_banner_ad.html' %}
+    </div>
+    
     <!-- Features Section -->
-    <section class="features-section py-5">
-        <div class="container">
+    <section class="features-section py-5 bg-light">
+        <div class="container-fluid px-4 py-5" style="max-width: 100%;">
             <div class="text-center mb-5">
-                <h2 class="section-title">How It Works</h2>
-                <p class="section-subtitle">Connect, learn, and grow with our skill exchange platform</p>
+                <span class="badge bg-primary-subtle text-primary mb-3 px-3 py-2">
+                    <i class="fas fa-bolt me-2"></i>Features
+                </span>
+                <h2 class="section-title display-5 fw-bold mb-3">How It Works</h2>
+                <p class="section-subtitle lead text-muted">Connect, learn, and grow with our skill exchange platform</p>
             </div>
             
             <div class="row g-4">
                 <div class="col-md-4">
-                    <div class="feature-card text-center">
-                        <div class="card-body p-4">
-                            <div class="feature-icon text-primary">
-                                <i class="fas fa-graduation-cap"></i>
+                    <div class="feature-card card border-0 shadow-sm h-100 hover-lift">
+                        <div class="card-body p-4 text-center">
+                            <div class="feature-icon-wrapper mb-4">
+                                <div class="feature-icon bg-primary-subtle rounded-circle d-inline-flex align-items-center justify-content-center" style="width: 80px; height: 80px;">
+                                    <i class="fas fa-graduation-cap fa-2x text-primary"></i>
+                                </div>
                             </div>
-                            <h5 class="card-title fw-bold">Learn New Skills</h5>
-                            <p class="card-text">Discover people who can teach you the skills you've always wanted to learn. From guitar to pottery, coding to cooking.</p>
+                            <h5 class="card-title fw-bold mb-3">Learn New Skills</h5>
+                            <p class="card-text text-muted">Discover people who can teach you the skills you've always wanted to learn. From guitar to pottery, coding to cooking.</p>
+                            <a href="{% url 'explore' %}" class="btn btn-sm btn-outline-primary mt-3">
+                                Start Learning <i class="fas fa-arrow-right ms-2"></i>
+                            </a>
                         </div>
                     </div>
                 </div>
                 
                 <div class="col-md-4">
-                    <div class="feature-card text-center">
-                        <div class="card-body p-4">
-                            <div class="feature-icon text-success">
-                                <i class="fas fa-chalkboard-teacher"></i>
+                    <div class="feature-card card border-0 shadow-sm h-100 hover-lift">
+                        <div class="card-body p-4 text-center">
+                            <div class="feature-icon-wrapper mb-4">
+                                <div class="feature-icon bg-success-subtle rounded-circle d-inline-flex align-items-center justify-content-center" style="width: 80px; height: 80px;">
+                                    <i class="fas fa-chalkboard-teacher fa-2x text-success"></i>
+                                </div>
                             </div>
-                            <h5 class="card-title fw-bold">Share Your Knowledge</h5>
-                            <p class="card-text">Teach others what you know best. Share your expertise and help others grow while building meaningful connections.</p>
+                            <h5 class="card-title fw-bold mb-3">Share Your Knowledge</h5>
+                            <p class="card-text text-muted">Teach others what you know best. Share your expertise and help others grow while building meaningful connections.</p>
+                            <a href="{% url 'profile' %}" class="btn btn-sm btn-outline-success mt-3">
+                                Start Teaching <i class="fas fa-arrow-right ms-2"></i>
+                            </a>
                         </div>
                     </div>
                 </div>
                 
                 <div class="col-md-4">
-                    <div class="feature-card text-center">
-                        <div class="card-body p-4">
-                            <div class="feature-icon text-warning">
-                                <i class="fas fa-users"></i>
+                    <div class="feature-card card border-0 shadow-sm h-100 hover-lift">
+                        <div class="card-body p-4 text-center">
+                            <div class="feature-icon-wrapper mb-4">
+                                <div class="feature-icon bg-warning-subtle rounded-circle d-inline-flex align-items-center justify-content-center" style="width: 80px; height: 80px;">
+                                    <i class="fas fa-users fa-2x text-warning"></i>
+                                </div>
                             </div>
-                            <h5 class="card-title fw-bold">Build Community</h5>
-                            <p class="card-text">Connect with like-minded individuals who share your passion for learning and teaching. Follow and stay connected.</p>
+                            <h5 class="card-title fw-bold mb-3">Build Community</h5>
+                            <p class="card-text text-muted">Connect with like-minded individuals who share your passion for learning and teaching. Follow and stay connected.</p>
+                            <a href="{% url 'all_users' %}" class="btn btn-sm btn-outline-warning mt-3">
+                                Join Community <i class="fas fa-arrow-right ms-2"></i>
+                            </a>
                         </div>
                     </div>
                 </div>
             </div>
         </div>
     </section>
-</div>
-
-        {% if user.is_authenticated %}
-            <div class="row">
-                <div class="col-12">
-                    <div class="card">
-                        <div class="card-header">
-                            <h5 class="mb-0"><i class="fas fa-rocket me-2"></i>Quick Actions</h5>
-                        </div>
-                        <div class="card-body">
-                            <div class="row">
-                                <div class="col-md-6">
-                                    <h6><i class="fas fa-user-cog me-2"></i>Complete Your Profile</h6>
-                                    <p class="text-muted">Add your skills and bio to get better matches.</p>
-                                    <a href="{% url 'profile' %}" class="btn btn-outline-primary">Update Profile</a>
-                                </div>
-                                <div class="col-md-6">
-                                    <h6><i class="fas fa-search me-2"></i>Find Your Matches</h6>
-                                    <p class="text-muted">Explore users who complement your learning goals.</p>
-                                    <a href="{% url 'explore' %}" class="btn btn-outline-success">Start Exploring</a>
-                                </div>
-                            </div>
+    
+    <!-- CTA Section -->
+    {% if not user.is_authenticated %}
+    <section class="cta-section py-5">
+        <div class="container-fluid px-4 py-5" style="max-width: 100%;">
+            <div class="row justify-content-center">
+                <div class="col-lg-8 text-center">
+                    <div class="cta-content glass-effect p-5 rounded-4">
+                        <h2 class="display-5 fw-bold mb-4">Ready to Start Your Journey?</h2>
+                        <p class="lead text-muted mb-4">Join thousands of learners and teachers exchanging skills every day</p>
+                        <div class="d-flex justify-content-center gap-3 flex-wrap">
+                            <a href="{% url 'register' %}" class="btn btn-primary btn-lg px-5 py-3 shadow-lg">
+                                <i class="fas fa-rocket me-2"></i>Get Started Now
+                            </a>
+                            <a href="{% url 'skill_listings' %}" class="btn btn-outline-primary btn-lg px-5 py-3">
+                                <i class="fas fa-list me-2"></i>Browse Skills
+                            </a>
                         </div>
                     </div>
                 </div>
             </div>
-        {% endif %}
-    </div>
+        </div>
+    </section>
+    {% else %}
+    <section class="quick-actions-section py-5">
+        <div class="container-fluid px-4 py-5" style="max-width: 100%;">
+            <div class="row g-4">
+                <div class="col-md-6">
+                    <div class="card border-0 shadow-sm h-100 hover-lift">
+                        <div class="card-body p-4">
+                            <div class="d-flex align-items-center mb-3">
+                                <div class="icon-box bg-primary-subtle rounded-3 p-3 me-3">
+                                    <i class="fas fa-user-cog fa-2x text-primary"></i>
+                                </div>
+                                <h5 class="mb-0 fw-bold">Complete Your Profile</h5>
+                            </div>
+                            <p class="text-muted mb-4">Add your skills and bio to get better matches and connect with the right people.</p>
+                            <a href="{% url 'profile' %}" class="btn btn-primary">
+                                <i class="fas fa-edit me-2"></i>Update Profile
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="card border-0 shadow-sm h-100 hover-lift">
+                        <div class="card-body p-4">
+                            <div class="d-flex align-items-center mb-3">
+                                <div class="icon-box bg-success-subtle rounded-3 p-3 me-3">
+                                    <i class="fas fa-compass fa-2x text-success"></i>
+                                </div>
+                                <h5 class="mb-0 fw-bold">Find Your Matches</h5>
+                            </div>
+                            <p class="text-muted mb-4">Explore users who complement your learning goals and start exchanging skills today.</p>
+                            <a href="{% url 'explore' %}" class="btn btn-success">
+                                <i class="fas fa-search me-2"></i>Start Exploring
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    {% endif %}
 </div>
+
+<style>
+.hero-background {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    opacity: 0.05;
+    z-index: 1;
+}
+
+.gradient-text {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.glass-effect {
+    background: rgba(255, 255, 255, 0.9);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.15);
+}
+
+.hover-lift {
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.hover-lift:hover {
+    transform: translateY(-10px);
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1) !important;
+}
+
+.animate-fade-in {
+    animation: fadeIn 1s ease-in;
+}
+
+.animate-slide-up {
+    animation: slideUp 0.8s ease-out forwards;
+    opacity: 0;
+}
+
+.animate-float {
+    animation: float 3s ease-in-out infinite;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes slideUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes float {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-20px); }
+}
+
+.stat-card {
+    transition: all 0.3s ease;
+}
+
+.stat-card:hover {
+    transform: scale(1.05);
+}
+
+.icon-box {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.cta-section {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+}
+
+.cta-content {
+    background: rgba(255, 255, 255, 0.95);
+    color: #333;
+}
+</style>
 {% endblock %}

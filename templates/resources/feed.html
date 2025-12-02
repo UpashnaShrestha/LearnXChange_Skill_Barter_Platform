@@ -1,0 +1,585 @@
+{% extends 'base.html' %}
+
+{% block title %}SkillFeed - Resource Sharing{% endblock %}
+
+{% block content %}
+<div class="skillfeed-container">
+    <!-- Header Section -->
+    <div class="feed-header">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-md-6">
+                    <h1 class="feed-title">
+                        <i class="fas fa-book-reader me-2"></i>SkillFeed
+                    </h1>
+                    <p class="feed-subtitle">Share and discover learning resources</p>
+                </div>
+                <div class="col-md-6 text-end">
+                    {% if user.is_authenticated %}
+                        <a href="{% url 'create_resource_post' %}" class="btn btn-gradient btn-lg">
+                            <i class="fas fa-plus-circle me-2"></i>Share Resource
+                        </a>
+                        <a href="{% url 'my_resource_posts' %}" class="btn btn-outline-primary btn-lg ms-2">
+                            <i class="fas fa-user me-2"></i>My Posts
+                        </a>
+                    {% else %}
+                        <a href="{% url 'login' %}" class="btn btn-gradient btn-lg">
+                            <i class="fas fa-sign-in-alt me-2"></i>Login to Share
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Search and Filter Section -->
+    <div class="container mt-4">
+        <div class="card search-filter-card">
+            <div class="card-body">
+                <form method="get" class="row g-3">
+                    <div class="col-md-5">
+                        {{ search_form.query }}
+                    </div>
+                    <div class="col-md-3">
+                        {{ search_form.category }}
+                    </div>
+                    <div class="col-md-3">
+                        {{ search_form.sort_by }}
+                    </div>
+                    <div class="col-md-1">
+                        <button type="submit" class="btn btn-primary w-100">
+                            <i class="fas fa-search"></i>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Feed Content -->
+    <div class="container mt-4">
+        <div class="row">
+            <div class="col-lg-8">
+                <!-- Posts -->
+                {% if page_obj %}
+                    {% for post in page_obj %}
+                        <div class="post-card" data-post-id="{{ post.id }}">
+                            <!-- Post Header -->
+                            <div class="post-header">
+                                <div class="d-flex align-items-center">
+                                    <div class="post-author-avatar">
+                                        {% if post.author.userprofile.profile_picture %}
+                                            <img src="{{ post.author.userprofile.profile_picture.url }}" alt="{{ post.author.username }}">
+                                        {% else %}
+                                            <div class="avatar-placeholder">
+                                                {{ post.author.username|slice:":1"|upper }}
+                                            </div>
+                                        {% endif %}
+                                    </div>
+                                    <div class="post-author-info">
+                                        <h6 class="mb-0">
+                                            <a href="{% url 'user_resources' post.author.username %}">{{ post.author.username }}</a>
+                                        </h6>
+                                        <small class="text-muted">
+                                            <i class="far fa-clock me-1"></i>{{ post.created_at|timesince }} ago
+                                        </small>
+                                    </div>
+                                    {% if post.is_pinned %}
+                                        <span class="badge bg-warning ms-auto">
+                                            <i class="fas fa-thumbtack me-1"></i>Pinned
+                                        </span>
+                                    {% endif %}
+                                </div>
+                            </div>
+
+                            <!-- Post Content -->
+                            <div class="post-content">
+                                <h4 class="post-title">
+                                    <a href="{% url 'resource_detail' post.pk %}">{{ post.title }}</a>
+                                </h4>
+                                
+                                <span class="badge bg-gradient-purple mb-2">{{ post.get_category_display }}</span>
+                                
+                                <p class="post-description">
+                                    {{ post.description|truncatewords:50 }}
+                                </p>
+
+                                <!-- Hashtags -->
+                                {% if post.hashtags %}
+                                    <div class="post-hashtags">
+                                        {% for tag in post.get_hashtags_list %}
+                                            <span class="hashtag">{{ tag }}</span>
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+
+                                <!-- File/Link Preview -->
+                                {% if post.file %}
+                                    <div class="post-attachment">
+                                        <i class="fas fa-file me-2"></i>
+                                        <span>Attached file ({{ post.file_size_mb }} MB)</span>
+                                    </div>
+                                {% endif %}
+
+                                {% if post.external_link %}
+                                    <div class="post-link">
+                                        <i class="fas fa-external-link-alt me-2"></i>
+                                        <a href="{{ post.external_link }}" target="_blank" rel="noopener">
+                                            {{ post.external_link|truncatechars:60 }}
+                                        </a>
+                                    </div>
+                                {% endif %}
+                            </div>
+
+                            <!-- Post Actions -->
+                            <div class="post-actions">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div class="action-buttons">
+                                        <!-- Like Button -->
+                                        {% if user.is_authenticated %}
+                                            <button class="btn btn-action like-btn {% if post.user_has_liked %}liked{% endif %}" 
+                                                    data-post-id="{{ post.id }}" type="button">
+                                                <i class="fas fa-heart"></i>
+                                                <span class="like-count">{{ post.like_count }}</span>
+                                            </button>
+                                        {% else %}
+                                            <a href="{% url 'login' %}" class="btn btn-action">
+                                                <i class="far fa-heart"></i>
+                                                <span>{{ post.like_count }}</span>
+                                            </a>
+                                        {% endif %}
+
+                                        <!-- Comment Button -->
+                                        <a href="{% url 'resource_detail' post.pk %}#comments" class="btn btn-action">
+                                            <i class="fas fa-comment"></i>
+                                            <span>{{ post.comment_count }}</span>
+                                        </a>
+
+                                        <!-- Views -->
+                                        <span class="btn btn-action disabled">
+                                            <i class="fas fa-eye"></i>
+                                            <span>{{ post.views_count }}</span>
+                                        </span>
+                                    </div>
+
+                                    <div class="post-menu">
+                                        <a href="{% url 'resource_detail' post.pk %}" class="btn btn-sm btn-outline-primary">
+                                            View Details <i class="fas fa-arrow-right ms-1"></i>
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+
+                    <!-- Pagination -->
+                    {% if page_obj.has_other_pages %}
+                        <nav aria-label="Page navigation">
+                            <ul class="pagination justify-content-center">
+                                {% if page_obj.has_previous %}
+                                    <li class="page-item">
+                                        <a class="page-link" href="?page=1">First</a>
+                                    </li>
+                                    <li class="page-item">
+                                        <a class="page-link" href="?page={{ page_obj.previous_page_number }}">Previous</a>
+                                    </li>
+                                {% endif %}
+
+                                <li class="page-item active">
+                                    <span class="page-link">
+                                        Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+                                    </span>
+                                </li>
+
+                                {% if page_obj.has_next %}
+                                    <li class="page-item">
+                                        <a class="page-link" href="?page={{ page_obj.next_page_number }}">Next</a>
+                                    </li>
+                                    <li class="page-item">
+                                        <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}">Last</a>
+                                    </li>
+                                {% endif %}
+                            </ul>
+                        </nav>
+                    {% endif %}
+                {% else %}
+                    <div class="empty-state">
+                        <i class="fas fa-inbox fa-5x mb-3"></i>
+                        <h3>No resources found</h3>
+                        <p class="text-muted">Be the first to share a learning resource!</p>
+                        {% if user.is_authenticated %}
+                            <a href="{% url 'create_resource_post' %}" class="btn btn-gradient btn-lg mt-3">
+                                <i class="fas fa-plus-circle me-2"></i>Share Your First Resource
+                            </a>
+                        {% endif %}
+                    </div>
+                {% endif %}
+            </div>
+
+            <!-- Sidebar -->
+            <div class="col-lg-4">
+                <!-- Stats Card -->
+                <div class="card stats-card">
+                    <div class="card-body">
+                        <h5 class="card-title">
+                            <i class="fas fa-chart-line me-2"></i>Community Stats
+                        </h5>
+                        <div class="stat-item">
+                            <span class="stat-value">{{ total_posts }}</span>
+                            <span class="stat-label">Total Resources</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Categories Card -->
+                <div class="card categories-card mt-3">
+                    <div class="card-body">
+                        <h5 class="card-title">
+                            <i class="fas fa-tags me-2"></i>Categories
+                        </h5>
+                        <div class="category-list">
+                            <a href="?category=tutorial" class="category-badge">
+                                <i class="fas fa-graduation-cap"></i> Tutorial
+                            </a>
+                            <a href="?category=video" class="category-badge">
+                                <i class="fas fa-video"></i> Video
+                            </a>
+                            <a href="?category=article" class="category-badge">
+                                <i class="fas fa-newspaper"></i> Article
+                            </a>
+                            <a href="?category=document" class="category-badge">
+                                <i class="fas fa-file-alt"></i> Document
+                            </a>
+                            <a href="?category=code" class="category-badge">
+                                <i class="fas fa-code"></i> Code/Project
+                            </a>
+                            <a href="?category=book" class="category-badge">
+                                <i class="fas fa-book"></i> Book
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.skillfeed-container {
+    min-height: 100vh;
+    background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+    padding-bottom: 50px;
+}
+
+.feed-header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 40px 0;
+    margin-bottom: 30px;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+}
+
+.feed-title {
+    font-size: 2.5rem;
+    font-weight: 700;
+    margin-bottom: 5px;
+}
+
+.feed-subtitle {
+    font-size: 1.1rem;
+    opacity: 0.9;
+    margin: 0;
+}
+
+.btn-gradient {
+    background: linear-gradient(135deg, #f97316 0%, #f59e0b 100%);
+    border: none;
+    color: white;
+    font-weight: 600;
+    transition: all 0.3s;
+}
+
+.btn-gradient:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(249, 115, 22, 0.4);
+    color: white;
+}
+
+.search-filter-card {
+    border: none;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    border-radius: 12px;
+}
+
+.post-card {
+    background: white;
+    border-radius: 16px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    margin-bottom: 20px;
+    transition: all 0.3s;
+    overflow: hidden;
+}
+
+.post-card:hover {
+    box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+    transform: translateY(-2px);
+}
+
+.post-header {
+    padding: 20px;
+    border-bottom: 1px solid #f0f0f0;
+}
+
+.post-author-avatar {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    overflow: hidden;
+    margin-right: 12px;
+}
+
+.post-author-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.avatar-placeholder {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    font-weight: 600;
+}
+
+.post-author-info h6 a {
+    color: #333;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.post-author-info h6 a:hover {
+    color: #667eea;
+}
+
+.post-content {
+    padding: 20px;
+}
+
+.post-title {
+    font-size: 1.4rem;
+    font-weight: 700;
+    margin-bottom: 10px;
+}
+
+.post-title a {
+    color: #1f2937;
+    text-decoration: none;
+    transition: color 0.3s;
+}
+
+.post-title a:hover {
+    color: #667eea;
+}
+
+.post-description {
+    color: #6b7280;
+    line-height: 1.6;
+    margin-bottom: 15px;
+}
+
+.post-hashtags {
+    margin: 15px 0;
+}
+
+.hashtag {
+    display: inline-block;
+    background: #f3f4f6;
+    color: #667eea;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    margin-right: 8px;
+    margin-bottom: 8px;
+    font-weight: 500;
+}
+
+.post-attachment, .post-link {
+    background: #f9fafb;
+    padding: 12px 16px;
+    border-radius: 8px;
+    margin-top: 15px;
+    border-left: 3px solid #667eea;
+}
+
+.post-attachment i, .post-link i {
+    color: #667eea;
+}
+
+.post-link a {
+    color: #667eea;
+    text-decoration: none;
+}
+
+.post-link a:hover {
+    text-decoration: underline;
+}
+
+.post-actions {
+    padding: 15px 20px;
+    border-top: 1px solid #f0f0f0;
+    background: #fafafa;
+}
+
+.btn-action {
+    background: transparent;
+    border: none;
+    color: #6b7280;
+    padding: 8px 16px;
+    border-radius: 8px;
+    transition: all 0.3s;
+    margin-right: 10px;
+}
+
+.btn-action:hover:not(.disabled) {
+    background: #f3f4f6;
+    color: #667eea;
+}
+
+.btn-action i {
+    margin-right: 5px;
+}
+
+.like-btn.liked {
+    color: #ef4444;
+}
+
+.like-btn.liked i {
+    animation: heartBeat 0.3s;
+}
+
+@keyframes heartBeat {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.3); }
+}
+
+.bg-gradient-purple {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+}
+
+.stats-card, .categories-card {
+    border: none;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    border-radius: 12px;
+}
+
+.stat-item {
+    text-align: center;
+    padding: 15px 0;
+}
+
+.stat-value {
+    display: block;
+    font-size: 2rem;
+    font-weight: 700;
+    color: #667eea;
+}
+
+.stat-label {
+    display: block;
+    color: #6b7280;
+    font-size: 0.9rem;
+}
+
+.category-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.category-badge {
+    display: inline-block;
+    padding: 8px 16px;
+    background: #f3f4f6;
+    border-radius: 20px;
+    color: #667eea;
+    text-decoration: none;
+    font-size: 0.9rem;
+    transition: all 0.3s;
+}
+
+.category-badge:hover {
+    background: #667eea;
+    color: white;
+    transform: translateY(-2px);
+}
+
+.empty-state {
+    text-align: center;
+    padding: 80px 20px;
+    color: #9ca3af;
+}
+
+.empty-state i {
+    color: #d1d5db;
+}
+</style>
+
+<script>
+// AJAX Like functionality
+document.addEventListener('DOMContentLoaded', function() {
+    const likeButtons = document.querySelectorAll('.like-btn');
+    
+    // Get CSRF token from cookie or meta tag
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+    const csrftoken = getCookie('csrftoken');
+    
+    likeButtons.forEach(button => {
+        button.addEventListener('click', function(e) {
+            e.preventDefault();
+            const postId = this.getAttribute('data-post-id');
+            const likeCountSpan = this.querySelector('.like-count');
+            
+            fetch(`/feed/${postId}/like/`, {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': csrftoken,
+                    'X-Requested-With': 'XMLHttpRequest',
+                },
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    if (data.liked) {
+                        this.classList.add('liked');
+                    } else {
+                        this.classList.remove('liked');
+                    }
+                    likeCountSpan.textContent = data.like_count;
+                }
+            })
+            .catch(error => console.error('Error:', error));
+        });
+    });
+});
+</script>
+{% endblock %}

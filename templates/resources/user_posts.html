@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% block title %}{{ profile_user.username }}'s Posts - SkillFeed{% endblock %}
+{% block content %}
+<div class="container py-5">
+    <h2><i class="fas fa-user me-2"></i>{{ profile_user.username }}'s Posts ({{ total_posts }})</h2>
+    
+    {% for post in page_obj %}
+        <div class="card mb-3">
+            <div class="card-body">
+                <h5><a href="{% url 'resource_detail' post.pk %}">{{ post.title }}</a></h5>
+                <span class="badge bg-primary">{{ post.get_category_display }}</span>
+                <p class="mt-2">{{ post.description|truncatewords:30 }}</p>
+                <div>
+                    <span><i class="fas fa-heart"></i> {{ post.like_count }}</span>
+                    <span class="ms-3"><i class="fas fa-comment"></i> {{ post.comment_count }}</span>
+                    <span class="ms-3"><i class="fas fa-eye"></i> {{ post.views_count }}</span>
+                </div>
+            </div>
+        </div>
+    {% empty %}
+        <p class="text-center text-muted">No posts yet.</p>
+    {% endfor %}
+</div>
+{% endblock %}
